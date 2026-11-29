@@ -1,3 +1,6 @@
+/* Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+   SPDX-License-Identifier: AGPL-3.0-or-later */
+
 /* Doctor report: always the light "paper" palette, on screen and in print, whatever the app theme. */
 .report {
   --bg: #fff; --card: #fff; --inset: #f3f4f6; --chip: #eef1f4;

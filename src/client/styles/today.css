@@ -1,3 +1,6 @@
+/* Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+   SPDX-License-Identifier: AGPL-3.0-or-later */
+
 .today-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
 .today-hint { margin: 6px 0 0; color: var(--muted); font-size: 0.95rem; }
 .big .slash { opacity: 0.35; }

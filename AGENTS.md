@@ -48,6 +48,20 @@ and leave `package.json` / `package-lock.json` unchanged. The screenshot script
 refuses an instance that already has readings; run it against a fresh
 `DATA_DIR` (e.g. `npm run build && DATA_DIR=$(mktemp -d) PORT=3991 npm start`).
 
+## Copyright headers
+
+The licence is AGPL-3.0-or-later (`LICENSE`). Every tracked `.ts`, `.tsx`, `.js`, `.mjs`
+and `.css` file starts with
+
+```ts
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// SPDX-License-Identifier: AGPL-3.0-or-later
+```
+
+(a `/* … */` block in CSS, after a shebang in scripts). `npm run lint` runs
+`scripts/check-headers.mjs`, which fails on a tracked file without it; `node
+scripts/check-headers.mjs --fix` adds it (files are checked once `git add`ed).
+
 ## CI and Docker
 
 - `.github/workflows/ci.yml` — job `check`: `npm ci`, `npm run build`,
