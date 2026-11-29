@@ -1,3 +1,6 @@
+// Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 // Writes every app icon from the one drawing below: a diagonal capsule pill
 // (teal half, white half) with a heartbeat line across it, on a soft tile.
 // Run `npm run icons` after changing the drawing, and commit what it writes to public/.
