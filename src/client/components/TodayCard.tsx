@@ -8,6 +8,9 @@ import { dayAverages } from '../../shared/stats'
 import { checkReading, ReadingFields, type Field } from './ReadingFields'
 import { UndoToast } from './UndoToast'
 
+// A focus the user didn't tap gets no keyboard or caret on phones (iOS), only a ring that hides the – placeholder (#21).
+const touch = () => typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches
+
 interface Props {
   readings: Reading[]
   onAdd: (r: NewReading) => Promise<Reading>
@@ -55,7 +58,7 @@ export function TodayCard({ readings, onAdd, onUndo }: Props) {
         setNoteOpen(false)
         setPicked(null)
         setSaved({ id: r.id, n: r.takenAt.startsWith(today) ? count + 1 : count })
-        sysRef.current?.focus()
+        if (!touch()) sysRef.current?.focus()
       } catch (err) {
         const { field, message } = err as { field?: string; message?: string }
         if (field) setErrors({ [field]: message ?? 'Invalid value' })
@@ -99,7 +102,7 @@ export function TodayCard({ readings, onAdd, onUndo }: Props) {
       </div>
 
       <form onSubmit={(e) => void submit(e)} noValidate>
-        <ReadingFields idPrefix="today" text={text} onChange={edit} errors={errors} diaExtra={diaExtra} autoFocus sysRef={sysRef} />
+        <ReadingFields idPrefix="today" text={text} onChange={edit} errors={errors} diaExtra={diaExtra} autoFocus={!touch()} sysRef={sysRef} />
 
         <div className="today-meta">
           <button type="button" className="link-btn" aria-expanded={noteOpen} onClick={() => setNoteOpen((o) => !o)}>
