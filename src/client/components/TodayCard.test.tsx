@@ -32,6 +32,13 @@ it('autofocuses SYS and auto-advances', async () => {
   expect(box('PULSE')).toHaveFocus()
 })
 
+it('leaves SYS unfocused on a touch screen', () => {
+  vi.stubGlobal('matchMedia', (q: string) => ({ matches: q === '(pointer: coarse)' }))
+  setup()
+  expect(box('SYS')).not.toHaveFocus()
+  vi.unstubAllGlobals()
+})
+
 it('shows an inline error and disables Save when sys <= dia', async () => {
   setup()
   await fill('90', '95', '70')
