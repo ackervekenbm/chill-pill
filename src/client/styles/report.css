@@ -11,7 +11,11 @@
   font: 14px/1.4 -apple-system, 'Segoe UI', Inter, system-ui, sans-serif;
 }
 body:has(.report) { background: #e5e7eb; }
+/* Same status bar clearance as .topbar in shell.css. */
+.report { padding-top: max(16px, env(safe-area-inset-top)); }
 @media (min-width: 840px) { .report { margin: 16px auto; padding: 32px; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.15); } }
+/* After the wide rule so iPads keep it; screen only, so printing isn't affected. */
+@media screen and (display-mode: standalone) { .report { padding-top: calc(32px + env(safe-area-inset-top)); } }
 .report .area-sys { display: none; }
 
 .rp-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--rule); }
