@@ -67,7 +67,7 @@ it('says so when there are no readings', () => {
 it('renders a table with headers on desktop', () => {
   desktop(true)
   setup()
-  expect(screen.getAllByRole('columnheader').map((h) => h.textContent)).toEqual(['Date', 'Avg', 'Pulse', 'Readings', 'Note'])
+  expect(screen.getAllByRole('columnheader').map((h) => h.textContent)).toEqual(['Date', 'Avg (mmHg)', 'Pulse (/min)', 'Readings', 'Note'])
   expect(screen.getAllByRole('row')).toHaveLength(4)
   expect(screen.getByText('after a walk')).toBeInTheDocument()
 })

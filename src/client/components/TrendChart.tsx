@@ -68,7 +68,7 @@ function Tip({ active, payload }: Pick<TooltipContentProps<TooltipValueType, str
     <div className="trend-tip">
       <b>{longDate.format(ts(d.day))}</b>
       <div className="trend-tip-avg">
-        {bp(d)} <span>· pulse {Math.round(d.pulse)}{d.count > 1 ? ` · avg of ${d.count}` : ''}</span>
+        {bp(d)} <span>mmHg · pulse {Math.round(d.pulse)}/min{d.count > 1 ? ` · avg of ${d.count}` : ''}</span>
       </div>
       {d.count > 1 && (
         <ul>

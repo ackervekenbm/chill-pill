@@ -94,7 +94,7 @@ export function TodayCard({ readings, onAdd, onUndo }: Props) {
         <div>
           <div className="label">Today{count > 0 ? ` · avg of ${count}` : ''}</div>
           {day ? (
-            <div className="big" aria-label="Today's average">{Math.round(day.sys)}<span className="slash">/</span>{Math.round(day.dia)}</div>
+            <div className="big" aria-label="Today's average">{Math.round(day.sys)}<span className="slash">/</span>{Math.round(day.dia)}<span className="unit">mmHg</span></div>
           ) : (
             <p className="today-hint">Your first reading of the day goes here</p>
           )}

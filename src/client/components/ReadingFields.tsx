@@ -9,10 +9,10 @@ import { shouldAdvance } from '../../shared/stats'
 import { fieldError, newReadingSchema } from '../../shared/validation'
 
 export type Field = 'sys' | 'dia' | 'pulse'
-export const FIELDS: Array<{ key: Field; label: string; hint: 'next' | 'done' }> = [
-  { key: 'sys', label: 'SYS', hint: 'next' },
-  { key: 'dia', label: 'DIA', hint: 'next' },
-  { key: 'pulse', label: 'PULSE', hint: 'done' },
+export const FIELDS: Array<{ key: Field; label: string; unit: string; hint: 'next' | 'done' }> = [
+  { key: 'sys', label: 'SYS', unit: 'mmHg', hint: 'next' },
+  { key: 'dia', label: 'DIA', unit: 'mmHg', hint: 'next' },
+  { key: 'pulse', label: 'PULSE', unit: '/min', hint: 'done' },
 ]
 
 interface Props {
@@ -72,7 +72,7 @@ export function ReadingFields({ idPrefix, text, onChange, errors, diaExtra, auto
             onChange={(e) => edit(f.key, e.target.value)}
             onBlur={() => setBlurred((b) => ({ ...b, [f.key]: true }))}
           />
-          <label htmlFor={`${idPrefix}-${f.key}`} className="label">{f.label}</label>
+          <label htmlFor={`${idPrefix}-${f.key}`} className="label">{f.label} <span className="unit">{f.unit}</span></label>
           <div id={`${idPrefix}-${f.key}-err`} className="field-err">{msg(f.key)}</div>
         </div>
       ))}
