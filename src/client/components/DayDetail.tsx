@@ -34,7 +34,7 @@ export function DayDetail({ day, onEdit, onDelete, onClose }: Props) {
     <div className="day-detail">
       <button type="button" className="link-btn" onClick={onClose}>← Back to history</button>
       <h3 className="day-title" ref={heading} tabIndex={-1}>{formatDay(day.day, thisYear)}</h3>
-      <div className="label">Average of {day.count} · {Math.round(day.sys)}/{Math.round(day.dia)} · pulse {Math.round(day.pulse)}</div>
+      <div className="label">Average of {day.count} · {Math.round(day.sys)}/{Math.round(day.dia)} mmHg · pulse {Math.round(day.pulse)}/min</div>
       <ul className="day-readings" ref={list}>
         {day.readings.map((r) =>
           editing === r.id ? (
