@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # --- build stage ---
-FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS build
+FROM node:22-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694 AS build
 WORKDIR /app
 COPY package.json package-lock.json .npmrc ./
 # `.npmrc` turns dependency lifecycle scripts off, so npm's implicit
@@ -16,7 +16,7 @@ ARG GITHUB_REPOSITORY
 RUN npm run build:client && npm run build:server
 
 # --- runtime stage ---
-FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
+FROM node:22-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
     PORT=3000 \
