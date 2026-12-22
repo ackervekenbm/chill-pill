@@ -136,6 +136,7 @@ describe('API', () => {
     await request(app).post('/api/medications').send({ date: '2026-06-01', label: 'Pill' })
     const res = await request(app).get('/api/export.csv')
     expect(res.headers['content-disposition']).toBe('attachment; filename="chill-pill-2026-06-15.csv"')
+    expect(Buffer.from(res.text).subarray(0, 3)).toEqual(Buffer.from([0xef, 0xbb, 0xbf])) // UTF-8 mark, for Excel
     expect(res.text).toContain('type,date,time,sys,dia,pulse,note_or_label')
     expect(res.text).toContain('reading,2026-06-15,08:00,140,90,60,"a, ""b"""')
     expect(res.text).toContain('medication,2026-06-01,,,,,Pill')

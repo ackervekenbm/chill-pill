@@ -121,7 +121,8 @@ export function createApp(opts: AppOptions): express.Express {
   app.get('/api/export.csv', (_req, res) => {
     res.setHeader('Content-Type', 'text/csv; charset=utf-8')
     res.setHeader('Content-Disposition', `attachment; filename="chill-pill-${nowLocal(undefined, now()).slice(0, 10)}.csv"`)
-    res.send(toCsv(q.listReadings(db), q.listMedications(db)))
+    // Without this mark Excel reads the file in the local code page and garbles accents.
+    res.send('\uFEFF' + toCsv(q.listReadings(db), q.listMedications(db)))
   })
 
   app.use('/api', (_req, res) => {
