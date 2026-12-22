@@ -157,7 +157,7 @@ function serveClient(app: express.Express, distDir: string | undefined): void {
     express.static(distDir, {
       setHeaders(res, filePath) {
         if (filePath.endsWith('.webmanifest')) res.setHeader('Content-Type', 'application/manifest+json')
-        const inDir = (dir: string) => filePath.includes(`${path.sep}${dir}${path.sep}`)
+        const inDir = (dir: string) => path.relative(distDir, filePath).startsWith(dir + path.sep)
         res.setHeader(
           'Cache-Control',
           inDir('assets')
