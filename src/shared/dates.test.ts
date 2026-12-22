@@ -13,6 +13,7 @@ describe('dates', () => {
     expect(rangeStart('1M', '2026-03-31')).toBe('2026-02-28')
     expect(rangeStart('1Y', '2024-02-29')).toBe('2023-02-28')
     expect(rangeStart('6M', '2026-01-15')).toBe('2025-07-15')
+    expect(rangeStart('3M', '0002-05-31')).toBe('0002-02-28')
   })
   it('addDays crosses months and years', () => {
     expect(addDays('2026-12-31', 1)).toBe('2027-01-01')

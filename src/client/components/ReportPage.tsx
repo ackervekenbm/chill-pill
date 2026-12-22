@@ -41,10 +41,10 @@ export function ReportPage({ readings, medications, settings, initialRange = '3M
   const today = todayProp ?? now
   const [range, setRange] = useState<RangeId>(initialRange)
   const [custom, setCustom] = useState({ from: '', to: '' })
-  const isCustom = custom.from !== '' && custom.to !== ''
-  const invalid = isCustom && custom.from > custom.to
-  const from = isCustom ? custom.from : rangeStart(range, today)
-  const to = isCustom ? custom.to : today
+  // Either date works alone: no To means today, no From means the chosen range counted back from To.
+  const to = custom.to || today
+  const from = custom.from || rangeStart(range, to)
+  const invalid = from !== null && from > to
 
   const all = useMemo(() => dayAverages(readings), [readings])
   const days = useMemo(() => inRange(all, from, to), [all, from, to])
