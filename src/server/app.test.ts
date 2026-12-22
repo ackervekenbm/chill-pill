@@ -34,6 +34,14 @@ describe('createApp', () => {
     expect(page.headers['cache-control']).toBe('no-cache')
   })
 
+  it('decides on caching inside the build folder only', async () => {
+    const dist = path.join(tempDir(), 'assets', 'icons', 'dist')
+    fs.mkdirSync(dist, { recursive: true })
+    fs.writeFileSync(path.join(dist, 'index.html'), '<html>shell</html>')
+    const page = await request(createApp({ db: tempDb().db, clientDist: dist })).get('/')
+    expect(page.headers['cache-control']).toBe('no-cache')
+  })
+
   it('serves the manifest as application/manifest+json and icons cacheable', async () => {
     const dist = tempDir()
     fs.mkdirSync(path.join(dist, 'icons'))
