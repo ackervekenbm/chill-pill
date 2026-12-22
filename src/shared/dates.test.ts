@@ -1,8 +1,10 @@
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { addDays, isFuture, nowLocal, rangeStart } from './dates'
+
+afterEach(() => vi.unstubAllEnvs())
 
 describe('dates', () => {
   it('rangeStart', () => {
@@ -25,5 +27,12 @@ describe('dates', () => {
   it('nowLocal formats in tz', () => {
     expect(nowLocal('Europe/Brussels', new Date('2026-07-01T10:30:00Z'))).toBe('2026-07-01T12:30')
     expect(nowLocal('Europe/Brussels', new Date('2026-01-01T23:30:00Z'))).toBe('2026-01-02T00:30')
+  })
+  it('nowLocal follows the time zone of the device', () => {
+    const at = new Date('2026-06-01T12:00:00Z')
+    vi.stubEnv('TZ', 'America/New_York')
+    expect(nowLocal(undefined, at)).toBe('2026-06-01T08:00')
+    vi.stubEnv('TZ', 'Asia/Tokyo')
+    expect(nowLocal(undefined, at)).toBe('2026-06-01T21:00')
   })
 })

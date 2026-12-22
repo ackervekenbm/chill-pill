@@ -58,21 +58,21 @@ describe('createApp', () => {
 })
 
 describe('API', () => {
-  const NOW = '2026-06-15T12:00'
+  const NOW = new Date('2026-06-15T10:00:00Z') // already 2026-06-16T00:00 at UTC+14
   const mk = () => createApp({ db: tempDb().db, now: () => NOW })
   const good = { takenAt: '2026-06-15T08:00', sys: 140, dia: 90, pulse: 60 }
 
-  it('creates and lists readings; rejects sys <= dia and future times', async () => {
+  it('creates and lists readings; rejects sys <= dia and times that are in the future in every time zone', async () => {
     const app = mk()
     expect((await request(app).post('/api/readings').send(good)).status).toBe(201)
     expect((await request(app).get('/api/readings')).body).toHaveLength(1)
     const b = await request(app).post('/api/readings').send({ ...good, sys: 90, dia: 95 })
     expect(b.status).toBe(400)
     expect(b.body.field).toBe('dia')
-    const f = await request(app).post('/api/readings').send({ ...good, takenAt: '2026-06-15T12:10' })
+    const f = await request(app).post('/api/readings').send({ ...good, takenAt: '2026-06-16T00:10' })
     expect(f.status).toBe(400)
     expect(f.body.field).toBe('takenAt')
-    expect((await request(app).post('/api/readings').send({ ...good, takenAt: '2026-06-15T12:05' })).status).toBe(201)
+    expect((await request(app).post('/api/readings').send({ ...good, takenAt: '2026-06-16T00:05' })).status).toBe(201)
   })
 
   it('patches readings: 404, date move, merged validation, future', async () => {

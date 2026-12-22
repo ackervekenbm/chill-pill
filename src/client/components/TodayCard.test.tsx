@@ -4,7 +4,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, it, vi } from 'vitest'
-import { nowLocal } from '../../shared/dates'
+import { addDays, nowLocal } from '../../shared/dates'
 import { ApiError } from '../api'
 import { reading } from '../test/fakeApi'
 import { TodayCard } from './TodayCard'
@@ -71,6 +71,15 @@ it('shows a server field error on that field', async () => {
   await fill()
   await userEvent.click(screen.getByRole('button', { name: 'Save reading 1' }))
   expect(await screen.findByText('Too far in the future')).toBeInTheDocument()
+})
+
+it('refuses a time that is still to come on this device', async () => {
+  const { onAdd } = setup()
+  await fill()
+  fireEvent.change(screen.getByLabelText('Time taken'), { target: { value: `${addDays(today, 1)}T08:00` } })
+  await userEvent.click(screen.getByRole('button', { name: 'Save reading 1' }))
+  expect(screen.getByText('Reading is in the future')).toBeInTheDocument()
+  expect(onAdd).not.toHaveBeenCalled()
 })
 
 it('calls onAdd once on a double click', async () => {
