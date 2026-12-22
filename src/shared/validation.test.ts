@@ -40,6 +40,7 @@ describe('other schemas', () => {
   it('settings', () => {
     expect(settingsSchema.safeParse({ theme: 'calm', targetSys: 135, targetDia: 85 }).success).toBe(true)
     expect(settingsSchema.safeParse({ theme: 'nope', targetSys: 135, targetDia: 85 }).success).toBe(false)
+    expect(settingsSchema.safeParse({ theme: 'calm', targetSys: 85, targetDia: 85 }).success).toBe(false)
   })
 })
 

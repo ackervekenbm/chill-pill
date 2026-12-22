@@ -42,7 +42,7 @@ export const settingsSchema = z.object({
   theme: z.enum(THEME_IDS),
   targetSys: int('sys'),
   targetDia: int('dia'),
-})
+}).refine((s) => s.targetSys > s.targetDia, { message: 'Systolic target must be higher than diastolic', path: ['targetDia'] })
 
 export const importSchema = z.array(newReadingSchema)
 
