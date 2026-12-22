@@ -31,13 +31,18 @@ export function HistoryPanel({ readings, settings, onAdd, onUpdate, onRemove }: 
     setOpen(null)
   }
 
+  const deleting = useRef(new Set<number>()) // ids on their way out, so a second tap doesn't fail on the first
   const remove = async (r: Reading) => {
+    if (deleting.current.has(r.id)) return
+    deleting.current.add(r.id)
     setError(null)
     try {
       await onRemove(r.id)
       setDeleted((d) => ({ r, n: (d?.n ?? 0) + 1 }))
     } catch (e) {
       setError(`Couldn't delete: ${(e as Error).message}`)
+    } finally {
+      deleting.current.delete(r.id)
     }
   }
   // Back (or an emptied day) lands on the list: return focus to that day's row, else the card heading.

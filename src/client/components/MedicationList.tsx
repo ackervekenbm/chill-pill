@@ -78,7 +78,10 @@ export function MedicationList({ medications, onAdd, onUpdate, onDelete }: Props
     else if (e.key === 'Escape') { back.current = editing?.id ?? null; setError(null); setEditing(null) }
   }
 
+  const deleting = useRef(new Set<number>()) // ids on their way out, so a second tap doesn't fail on the first
   const remove = async (m: Medication) => {
+    if (deleting.current.has(m.id)) return
+    deleting.current.add(m.id)
     setError(null)
     try {
       await onDelete(m.id)
@@ -86,6 +89,8 @@ export function MedicationList({ medications, onAdd, onUpdate, onDelete }: Props
       setDeleted((d) => ({ m, n: (d?.n ?? 0) + 1 }))
     } catch (err) {
       setError(`Couldn't delete: ${msg(err)}`)
+    } finally {
+      deleting.current.delete(m.id)
     }
   }
   const restore = async (m: Medication) => {
