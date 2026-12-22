@@ -9,6 +9,9 @@ import { cleanup } from '@testing-library/react'
 import { cloneElement, type ReactElement } from 'react'
 import { afterEach, vi } from 'vitest'
 
+// jsdom's fixed 1024px viewport matches the desktop breakpoint; tests get the phone layout unless they stub matchMedia.
+Reflect.deleteProperty(window, 'matchMedia')
+
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
