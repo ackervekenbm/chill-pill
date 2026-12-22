@@ -16,6 +16,10 @@ const fullDate = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numer
 // en-GB abbreviates September to 'Sept'; keep every month at three letters.
 const long = (day: string) => fullDate.format(Date.parse(`${day}T00:00:00Z`)).replace('Sept', 'Sep')
 
+const MAX_DATE = '9999-12-31' // keeps browsers from offering a five- or six-digit year
+/** A browser may still pass on a typed year above the maximum; treat that as not filled in. */
+const date = (v: string) => (v.length === 10 ? v : '')
+
 interface Props {
   readings: Reading[]
   medications: Medication[]
@@ -42,8 +46,8 @@ export function ReportPage({ readings, medications, settings, initialRange = '3M
   const [range, setRange] = useState<RangeId>(initialRange)
   const [custom, setCustom] = useState({ from: '', to: '' })
   // Either date works alone: no To means today, no From means the chosen range counted back from To.
-  const to = custom.to || today
-  const from = custom.from || rangeStart(range, to)
+  const to = date(custom.to) || today
+  const from = date(custom.from) || rangeStart(range, to)
   const invalid = from !== null && from > to
 
   const all = useMemo(() => dayAverages(readings), [readings])
@@ -68,10 +72,10 @@ export function ReportPage({ readings, medications, settings, initialRange = '3M
         <RangeChips label="Period" options={RANGES} value={range} onChange={pick} />
         <div className="rp-dates">
           <label className="rp-date">From
-            <input type="date" value={custom.from} max={custom.to || undefined} onChange={(e) => setCustom({ ...custom, from: e.target.value })} />
+            <input type="date" value={custom.from} max={date(custom.to) || MAX_DATE} onChange={(e) => setCustom({ ...custom, from: e.target.value })} />
           </label>
           <label className="rp-date">To
-            <input type="date" value={custom.to} onChange={(e) => setCustom({ ...custom, to: e.target.value })} />
+            <input type="date" value={custom.to} max={MAX_DATE} onChange={(e) => setCustom({ ...custom, to: e.target.value })} />
           </label>
         </div>
         <button type="button" className="btn-primary" onClick={() => window.print()}>Print / save as PDF</button>

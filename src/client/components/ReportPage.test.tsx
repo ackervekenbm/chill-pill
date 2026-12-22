@@ -87,6 +87,12 @@ it('takes From alone up to today, and To alone with the range counted back from 
   expect(screen.getByText('No readings in this period')).toBeInTheDocument()
 })
 
+it.each(['From', 'To'])('survives a mistyped year in %s', (box) => {
+  setup()
+  fireEvent.change(screen.getByLabelText(box), { target: { value: '20266-01-01' } })
+  expect(screen.getByText('25 Aug 2026 – 25 Nov 2026')).toBeInTheDocument()
+})
+
 it('custom dates win over the preset; From after To shows an error', async () => {
   setup()
   await userEvent.type(screen.getByLabelText('From'), '2026-05-01')
