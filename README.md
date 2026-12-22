@@ -28,7 +28,7 @@ Raspberry Pi or any other box at home, and your readings never leave it.
 
 ## Highlights
 
-- ⚡ **Quick entry.** The number pad opens on systolic and jumps to the next field as soon as a value is complete. Time is filled in for you; change it to add a reading for an earlier day. Saved by mistake? Undo.
+- ⚡ **Quick entry.** The number pad opens on systolic and jumps to the next field as soon as a value is complete. Time is filled in from your phone's clock; change it to add a reading for an earlier day. Saved by mistake? Undo.
 - 📅 **Daily averages.** Readings on the same day become one daily average, however many you take, and every day counts the same in the trend.
 - 📈 **A trend that follows the calendar.** Ranges from one month to everything (1M, 3M, 6M, 1Y, All), morning or evening only, dashed target lines, and a summary of your average and the share of days on target.
 - 💊 **Medication markers.** Note a medication change and it shows on the chart. Tap it to compare the month before with the month after.
@@ -72,7 +72,7 @@ and save your first reading. The image is public and built for `amd64` and
 <summary><strong>Logging a reading</strong></summary>
 
 - The entry card opens on systolic with the number pad up, and jumps to diastolic and pulse as soon as a value is complete. Add a note if you like.
-- Date and time are filled in for you. Change them to add a reading you took earlier.
+- Date and time are filled in from your device's clock, in its time zone. Change them to add a reading you took earlier.
 - Saved by mistake? **Undo** takes it back.
 - Readings before noon count as morning readings, from noon on as evening ones.
 

@@ -46,7 +46,7 @@ if ((await api('/api/readings')).length > 0) {
 }
 execFileSync('npm', ['run', 'seed', '--', '--to', APP], { stdio: 'inherit' })
 // Two readings "just now", so the Today card shows a filled-in day.
-const now = new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Brussels' }).slice(0, 16).replace(' ', 'T')
+const now = new Date().toLocaleString('sv-SE').slice(0, 16).replace(' ', 'T')
 await api('/api/readings', 'POST', { takenAt: now, sys: 128, dia: 82, pulse: 64 })
 await api('/api/readings', 'POST', { takenAt: now, sys: 125, dia: 80, pulse: 62 })
 

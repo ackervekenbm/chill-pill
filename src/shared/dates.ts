@@ -7,8 +7,8 @@ const pad = (n: number) => String(n).padStart(2, '0')
 const toIso = (d: Date) => d.toISOString().slice(0, 10)
 const parseDay = (day: string) => new Date(`${day.slice(0, 10)}T00:00:00Z`)
 
-/** Local 'YYYY-MM-DDTHH:MM' in the given time zone. */
-export function nowLocal(tz = 'Europe/Brussels', now = new Date()): string {
+/** Local 'YYYY-MM-DDTHH:MM' in the given time zone, by default the device's own. */
+export function nowLocal(tz?: string, now = new Date()): string {
   const s = new Intl.DateTimeFormat('sv-SE', {
     timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit',
     hour: '2-digit', minute: '2-digit', hourCycle: 'h23',

@@ -1,9 +1,10 @@
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, it, vi } from 'vitest'
+import { addDays, nowLocal } from '../../shared/dates'
 import { dayAverages } from '../../shared/stats'
 import { ApiError } from '../api'
 import { reading } from '../test/fakeApi'
@@ -65,6 +66,22 @@ it('keeps typed values and alerts when the save fails', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Save' }))
   expect(await screen.findByRole('alert')).toHaveTextContent("Can't reach")
   expect(box('SYS')).toHaveValue('138')
+})
+it('refuses to move a reading into the future', async () => {
+  const p = setup()
+  await userEvent.click(screen.getAllByRole('button', { name: 'Edit' })[0])
+  fireEvent.change(screen.getByLabelText('Date'), { target: { value: addDays(nowLocal(), 1) } })
+  await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+  expect(screen.getByText('Reading is in the future')).toBeInTheDocument()
+  expect(p.onEdit).not.toHaveBeenCalled()
+})
+it('still edits a reading whose time is ahead after travelling west', async () => {
+  const takenAt = `${addDays(nowLocal(), 1)}T08:00`
+  const p = setup(dayAverages([reading({ id: 7, takenAt })])[0])
+  await userEvent.click(screen.getByRole('button', { name: 'Edit' }))
+  await userEvent.type(screen.getByRole('textbox', { name: 'Note' }), 'on the plane')
+  await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+  expect(p.onEdit).toHaveBeenCalledWith(7, expect.objectContaining({ takenAt, note: 'on the plane' }))
 })
 it('blocks Save on an invalid value', async () => {
   setup()

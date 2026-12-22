@@ -17,8 +17,8 @@ export interface AppOptions {
   db: CpDb
   /** Built client to serve; omitted (or missing on disk) serves the API only. */
   clientDist?: string
-  /** Current local time as 'YYYY-MM-DDTHH:MM'; injectable for tests. */
-  now?: () => string
+  /** The current time; injectable for tests. */
+  now?: () => Date
 }
 
 class HttpError extends Error {
@@ -44,9 +44,11 @@ function id(raw: string): number {
 
 export function createApp(opts: AppOptions): express.Express {
   const { db } = opts
-  const now = opts.now ?? (() => nowLocal())
+  const now = opts.now ?? (() => new Date())
+  // The server doesn't know the reader's time zone (a container runs in UTC), so it only refuses
+  // what is in the future everywhere: past UTC+14. The client checks against the device's clock.
   const notFuture = (takenAt: string) => {
-    if (isFuture(takenAt, now())) throw bad('Reading is in the future', 'takenAt')
+    if (isFuture(takenAt, nowLocal('Etc/GMT-14', now()))) throw bad('Reading is in the future', 'takenAt')
   }
   const app = express()
   app.disable('x-powered-by')
@@ -118,7 +120,7 @@ export function createApp(opts: AppOptions): express.Express {
 
   app.get('/api/export.csv', (_req, res) => {
     res.setHeader('Content-Type', 'text/csv; charset=utf-8')
-    res.setHeader('Content-Disposition', `attachment; filename="chill-pill-${now().slice(0, 10)}.csv"`)
+    res.setHeader('Content-Disposition', `attachment; filename="chill-pill-${nowLocal(undefined, now()).slice(0, 10)}.csv"`)
     res.send(toCsv(q.listReadings(db), q.listMedications(db)))
   })
 

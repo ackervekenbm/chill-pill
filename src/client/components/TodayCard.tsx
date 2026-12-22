@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { useCallback, useMemo, useRef, useState, type FormEvent } from 'react'
+import { isFuture, nowLocal } from '../../shared/dates'
 import type { NewReading, Reading } from '../../shared/types'
 import { useNow } from '../useNow'
 import { dayAverages } from '../../shared/stats'
@@ -47,6 +48,7 @@ export function TodayCard({ readings, onAdd, onUndo }: Props) {
     async (e: FormEvent) => {
       e.preventDefault()
       if (!parsed?.success || inFlight.current) return
+      if (isFuture(parsed.data.takenAt, nowLocal())) return setErrors({ takenAt: 'Reading is in the future' })
       inFlight.current = true
       setSaving(true)
       setBanner(null)
