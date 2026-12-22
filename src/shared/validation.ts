@@ -44,7 +44,7 @@ export const settingsSchema = z.object({
   targetDia: int('dia'),
 })
 
-export const importSchema = z.array(newReadingSchema).max(5000)
+export const importSchema = z.array(newReadingSchema)
 
 /** Inline client message for one field: null while empty or valid. */
 export function fieldError(field: 'sys' | 'dia' | 'pulse', text: string): string | null {
