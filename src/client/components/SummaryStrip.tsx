@@ -1,9 +1,6 @@
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (C) 2026 ackervekenbm
-
 import type { RangeSummary } from '../../shared/types'
 
 export const bp = (x: { sys: number; dia: number }) => `${Math.round(x.sys)}/${Math.round(x.dia)}`

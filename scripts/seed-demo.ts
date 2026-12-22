@@ -1,9 +1,6 @@
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (C) 2026 ackervekenbm
-
 // Posts ~9 months of made-up readings and two made-up medication changes to a running Chill Pill.
 // Deterministic (fixed PRNG seed); dates are relative to today so every range has data.
 import { addDays, nowLocal } from '../src/shared/dates'
