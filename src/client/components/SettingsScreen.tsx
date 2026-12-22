@@ -117,8 +117,10 @@ export function SettingsScreen({ settings, onSave, build = BUILD }: Props) {
     const before = latest.current
     const next = { ...before, targetSys: Number(sys), targetDia: Number(dia) }
     const parsed = settingsSchema.safeParse(sys.trim() === '' || dia.trim() === '' ? {} : next)
-    if (!parsed.success) return setTargetError('Systolic must be 60–260 and diastolic 30–160, whole numbers')
-    if (next.targetSys <= next.targetDia) return setTargetError('Systolic target must be higher than diastolic')
+    if (!parsed.success) {
+      const [issue] = parsed.error.issues // range problems come before the sys > dia rule
+      return setTargetError(issue.code === 'custom' ? issue.message : 'Systolic must be 60–260 and diastolic 30–160, whole numbers')
+    }
     setTargetError(null)
     setError(null)
     latest.current = next

@@ -58,6 +58,15 @@ describe('SettingsScreen', () => {
     expect(onSave).not.toHaveBeenCalled()
   })
 
+  it('names the range first when a target is both out of range and too low', async () => {
+    setup()
+    const sys = screen.getByLabelText('Systolic target')
+    await userEvent.clear(sys)
+    await userEvent.type(sys, '5')
+    await userEvent.tab()
+    expect(screen.getByRole('alert')).toHaveTextContent('Systolic must be 60–260')
+  })
+
   it('requires systolic above diastolic', async () => {
     const onSave = setup()
     const sys = screen.getByLabelText('Systolic target')
