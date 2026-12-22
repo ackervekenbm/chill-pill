@@ -40,5 +40,5 @@ export function rangeStart(range: RangeId, today: string): string | null {
   const year = Math.floor(total / 12)
   const month = (total % 12) + 1
   const last = new Date(Date.UTC(year, month, 0)).getUTCDate()
-  return `${year}-${pad(month)}-${pad(Math.min(d, last))}`
+  return `${String(year).padStart(4, '0')}-${pad(month)}-${pad(Math.min(d, last))}`
 }

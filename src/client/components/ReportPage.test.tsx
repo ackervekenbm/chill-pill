@@ -1,7 +1,7 @@
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
 import { DEFAULT_SETTINGS } from '../../shared/types'
@@ -72,6 +72,19 @@ it('empty period says so, with no NaN', () => {
   setup('1M')
   expect(screen.getByText('No readings in this period')).toBeInTheDocument()
   expect(document.body.textContent).not.toMatch(/NaN/)
+})
+
+it('takes From alone up to today, and To alone with the range counted back from it', () => {
+  setup()
+  fireEvent.change(screen.getByLabelText('From'), { target: { value: '2026-05-01' } })
+  expect(screen.getByText('1 May 2026 – 25 Nov 2026')).toBeInTheDocument()
+  fireEvent.change(screen.getByLabelText('From'), { target: { value: '' } })
+  fireEvent.change(screen.getByLabelText('To'), { target: { value: '2026-05-31' } })
+  expect(screen.getByText('28 Feb 2026 – 31 May 2026')).toBeInTheDocument()
+  expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(2)
+  // a browser reports a year while it is still being typed
+  fireEvent.change(screen.getByLabelText('To'), { target: { value: '0002-05-31' } })
+  expect(screen.getByText('No readings in this period')).toBeInTheDocument()
 })
 
 it('custom dates win over the preset; From after To shows an error', async () => {
