@@ -1,9 +1,6 @@
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (C) 2026 ackervekenbm
-
 import { useCallback, useEffect, useState } from 'react'
 import type { Medication, NewMedication, NewReading, Reading, ReadingPatch, Settings } from '../shared/types'
 import { DEFAULT_SETTINGS } from '../shared/types'
