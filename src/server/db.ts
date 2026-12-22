@@ -37,7 +37,8 @@ export function openDb(dataDir: string): CpDb {
     );
     CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
   `)
-  db.pragma('user_version = 1') // baseline for future migrations
+  // Baseline for future migrations; never lowers the version a newer build has set.
+  if (db.pragma('user_version', { simple: true }) === 0) db.pragma('user_version = 1')
   return db
 }
 

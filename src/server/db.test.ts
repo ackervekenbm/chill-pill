@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { DEFAULT_SETTINGS } from '../shared/types'
 import {
   createMedication, createReading, deleteMedication, deleteReading, getSettings, importReadings,
-  listMedications, listReadings, putSettings, updateMedication, updateReading,
+  listMedications, listReadings, openDb, putSettings, updateMedication, updateReading,
 } from './db'
 import { tempDb } from './test/helpers'
 
@@ -87,4 +87,13 @@ it('stamps a fresh database with schema version 1', () => {
 it('waits for the disk on every write, so a power cut loses nothing that was saved', () => {
   const { db } = tempDb()
   expect(db.pragma('synchronous', { simple: true })).toBe(2) // FULL
+})
+
+it('keeps the version of a database a newer build has migrated', () => {
+  const { db, dir } = tempDb()
+  db.pragma('user_version = 2')
+  db.close()
+  const again = openDb(dir)
+  expect(again.pragma('user_version', { simple: true })).toBe(2)
+  again.close()
 })
