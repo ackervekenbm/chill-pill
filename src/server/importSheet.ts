@@ -1,7 +1,9 @@
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { nowLocal } from '../shared/dates'
 import type { NewReading } from '../shared/types'
+import { newReadingSchema } from '../shared/validation'
 
 const isEmpty = (v: unknown) => v === null || v === undefined || v === ''
 
@@ -14,6 +16,7 @@ const toDay = (v: unknown): string | null => {
 export function parseSheet(rows: unknown[][]): { readings: NewReading[]; problems: string[] } {
   const readings: NewReading[] = []
   const problems: string[] = []
+  const today = nowLocal().slice(0, 10)
   for (const [n, row] of rows.slice(1).entries()) {
     const takenAt = toDay(row[0])
     if (!takenAt) {
@@ -28,7 +31,12 @@ export function parseSheet(rows: unknown[][]): { readings: NewReading[]; problem
       const label = `${takenAt} reading ${i + 1}`
       if (filled < 3) problems.push(`${label}: incomplete`)
       else if (!triple.every((v) => typeof v === 'number' && Number.isInteger(v))) problems.push(`${label}: not a whole number`)
-      else readings.push({ takenAt, sys: triple[0] as number, dia: triple[1] as number, pulse: triple[2] as number })
+      else if (takenAt > today) problems.push(`${label}: date is in the future`)
+      else {
+        const r = newReadingSchema.safeParse({ takenAt, sys: triple[0], dia: triple[1], pulse: triple[2] })
+        if (r.success) readings.push(r.data)
+        else problems.push(`${label}: ${r.error.issues[0].path.join('.')}: ${r.error.issues[0].message}`)
+      }
     }
   }
   return { readings, problems }

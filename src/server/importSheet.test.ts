@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest'
+import { addDays, nowLocal } from '../shared/dates'
 import { parseSheet } from './importSheet'
 
 const header = ['Date']
@@ -40,6 +41,23 @@ describe('parseSheet', () => {
     const { readings, problems } = parseSheet([header, row])
     expect(readings).toHaveLength(2)
     expect(problems).toEqual(['2026-03-05 reading 1: not a whole number'])
+  })
+  it('reports what the server would refuse and keeps the others', () => {
+    const row = full(46086)
+    row[2] = 800
+    row[4] = 80
+    const { readings, problems } = parseSheet([header, row])
+    expect(readings).toEqual([{ takenAt: '2026-03-05', sys: 146, dia: 86, pulse: 76 }])
+    expect(problems).toEqual([
+      expect.stringMatching(/^2026-03-05 reading 1: dia: .*160/),
+      '2026-03-05 reading 2: dia: Systolic must be higher than diastolic',
+    ])
+  })
+  it('reports dates in the future', () => {
+    const tomorrow = addDays(nowLocal(), 1)
+    const { readings, problems } = parseSheet([header, [new Date(`${tomorrow}T00:00:00Z`), 130, 80, 60]])
+    expect(readings).toEqual([])
+    expect(problems).toEqual([`${tomorrow} reading 1: date is in the future`])
   })
   it('reports values without a valid date', () => {
     const { readings, problems } = parseSheet([header, full('3 maart'), full(null)])

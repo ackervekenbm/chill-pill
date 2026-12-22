@@ -137,8 +137,8 @@ npm run import -- path/to/your.xlsx --to http://<server-ip>:8184
 ```
 
 It reads the `DATA` tab: a `Date` column and up to three groups of systolic,
-diastolic and pulse per row. Empty rows are skipped and incomplete ones are
-listed. Imported readings have no time, so they count as morning readings.
+diastolic and pulse per row. Empty rows are skipped; incomplete readings and
+impossible values or dates are listed and left out. Imported readings have no time, so they count as morning readings.
 Running it twice adds nothing twice. Details:
 [docs/deploy/operations.md](docs/deploy/operations.md#importing-a-spreadsheet-one-time).
 

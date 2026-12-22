@@ -73,8 +73,8 @@ npm run import -- path/to/your.xlsx --to http://<server-ip>:8184
 ```
 
 It reads the `DATA` tab (a `Date` column and up to three `Sys`/`Dia`/`Pulse`
-groups per row), skips empty rows, reports incomplete ones, and sends the
-readings to the running app. Imported readings have a date but no time and
+groups per row), skips empty rows, lists readings that are incomplete,
+out of range or in the future, and sends the rest to the running app. Imported readings have a date but no time and
 count as morning readings. Running it twice doesn't double anything. The
 spreadsheet itself never leaves your computer; keep it out of the repo.
 
