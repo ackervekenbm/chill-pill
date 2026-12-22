@@ -16,6 +16,7 @@ export function openDb(dataDir: string): CpDb {
   fs.mkdirSync(dataDir, { recursive: true })
   const db = new Database(path.join(dataDir, 'chill-pill.db'))
   db.pragma('journal_mode = WAL')
+  db.pragma('synchronous = FULL') // the default here (NORMAL) can lose the last saves in a power cut
   db.pragma('foreign_keys = ON')
   db.exec(`
     CREATE TABLE IF NOT EXISTS readings (

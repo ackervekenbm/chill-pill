@@ -83,3 +83,8 @@ it('stamps a fresh database with schema version 1', () => {
   const { db } = tempDb()
   expect(db.pragma('user_version', { simple: true })).toBe(1)
 })
+
+it('waits for the disk on every write, so a power cut loses nothing that was saved', () => {
+  const { db } = tempDb()
+  expect(db.pragma('synchronous', { simple: true })).toBe(2) // FULL
+})
