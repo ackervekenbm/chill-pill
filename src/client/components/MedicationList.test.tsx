@@ -72,4 +72,17 @@ describe('MedicationList', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Undo' }))
     expect(onAdd).toHaveBeenCalledWith({ date: '2026-10-15', label: 'Raised to 10 mg' })
   })
+
+  it('keeps the deleted entry for a retry when Undo fails', async () => {
+    const { onAdd } = setup()
+    onAdd.mockRejectedValueOnce(new Error('offline'))
+    await userEvent.type(screen.getByLabelText('Label'), 'half typed')
+    await userEvent.click(screen.getAllByRole('button', { name: /^Delete/ })[0])
+    await userEvent.click(await screen.findByRole('button', { name: 'Undo' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't restore “Raised to 10 mg”")
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
+    expect(onAdd).toHaveBeenLastCalledWith({ date: '2026-10-15', label: 'Raised to 10 mg' })
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull())
+    expect(screen.getByLabelText('Label')).toHaveValue('half typed')
+  })
 })
