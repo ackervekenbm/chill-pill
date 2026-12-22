@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { addDays } from './dates'
+import { LIMITS } from './validation'
 import type { BeforeAfter, DayAverage, Period, Reading, RangeSummary, Settings, WindowAverage } from './types'
 
 export function periodOf(takenAt: string): 'morning' | 'evening' {
@@ -68,9 +69,7 @@ export function beforeAfter(days: DayAverage[], date: string): BeforeAfter {
   }
 }
 
-const MAX = { sys: 260, dia: 160, pulse: 220 }
-
 /** Auto-advance once no further digit could keep the value valid. */
 export function shouldAdvance(field: 'sys' | 'dia' | 'pulse', text: string): boolean {
-  return text.length === 3 || Number(text + '0') > MAX[field]
+  return text.length === 3 || Number(text + '0') > LIMITS[field].max
 }

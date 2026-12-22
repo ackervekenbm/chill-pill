@@ -1,7 +1,7 @@
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { useRef, useState, type Ref } from 'react'
+import { useRef, useState, type RefObject } from 'react'
 import { shouldAdvance } from '../../shared/stats'
 import { fieldError, newReadingSchema } from '../../shared/validation'
 
@@ -21,7 +21,7 @@ interface Props {
   /** Cross-field message (sys > dia) shown under DIA. */
   diaExtra: string | null
   autoFocus?: boolean
-  sysRef?: Ref<HTMLInputElement>
+  sysRef?: RefObject<HTMLInputElement | null>
 }
 
 /** The SYS / DIA / PULSE boxes shared by the Today card and the history editor. */
@@ -50,9 +50,7 @@ export function ReadingFields({ idPrefix, text, onChange, errors, diaExtra, auto
           <input
             ref={(el) => {
               refs.current[f.key] = el
-              if (f.key !== 'sys' || !sysRef) return
-              if (typeof sysRef === 'function') sysRef(el)
-              else sysRef.current = el
+              if (f.key === 'sys' && sysRef) sysRef.current = el
             }}
             id={`${idPrefix}-${f.key}`}
             className="in-box"

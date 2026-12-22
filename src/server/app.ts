@@ -74,7 +74,7 @@ export function createApp(opts: AppOptions): express.Express {
   })
   app.patch('/api/readings/:id', (req, res) => {
     const rid = id(req.params.id)
-    const stored = q.listReadings(db).find((r) => r.id === rid)
+    const stored = q.getReading(db, rid)
     if (!stored) throw new HttpError(404, 'not found')
     const patch = parse(readingPatchSchema, req.body)
     // The patch schema only checks sys > dia when both are present, so validate the merged result.

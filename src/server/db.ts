@@ -51,7 +51,7 @@ export function listReadings(db: CpDb): Reading[] {
   return (db.prepare('SELECT * FROM readings ORDER BY taken_at, id').all() as ReadingRow[]).map(toReading)
 }
 
-function getReading(db: CpDb, id: number): Reading | null {
+export function getReading(db: CpDb, id: number): Reading | null {
   const r = db.prepare('SELECT * FROM readings WHERE id = ?').get(id) as ReadingRow | undefined
   return r ? toReading(r) : null
 }

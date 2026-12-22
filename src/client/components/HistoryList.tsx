@@ -3,6 +3,7 @@
 
 import type { DayAverage, Settings } from '../../shared/types'
 import { isOnTarget } from '../../shared/stats'
+import { dateFormat } from '../format'
 import { useNow } from '../useNow'
 import { NoteIcon } from './icons'
 import { useIsDesktop } from './Shell'
@@ -13,14 +14,12 @@ interface Props {
   onOpen: (day: string) => void
 }
 
+const weekdayDate = dateFormat({ weekday: 'short', day: 'numeric', month: 'short' })
+
 /** "Wed 25 Nov", with the year when it is not the current one. */
 export function formatDay(day: string, thisYear: string): string {
-  const p = Object.fromEntries(
-    new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
-      .formatToParts(new Date(`${day}T00:00:00Z`))
-      .map((x) => [x.type, x.value]),
-  )
-  return `${p.weekday} ${p.day} ${p.month.replace('Sept', 'Sep')}${day.slice(0, 4) === thisYear ? '' : ` ${p.year}`}`
+  const text = weekdayDate(Date.parse(`${day}T00:00:00Z`)).replace(',', '')
+  return day.slice(0, 4) === thisYear ? text : `${text} ${day.slice(0, 4)}`
 }
 
 const avg = (d: DayAverage) => `${Math.round(d.sys)}/${Math.round(d.dia)}`
