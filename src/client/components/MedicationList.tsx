@@ -28,6 +28,7 @@ export function MedicationList({ medications, onAdd, onUpdate, onDelete }: Props
   const [error, setError] = useState<string | null>(null)
   const [editing, setEditing] = useState<{ id: number; date: string; label: string } | null>(null)
   const [deleted, setDeleted] = useState<{ m: Medication; n: number } | null>(null)
+  const [failed, setFailed] = useState<Medication | null>(null)
   const root = useRef<HTMLElement>(null)
   const back = useRef<number | 'heading' | null>(null) // where focus goes after an edit closes or a row goes away
   useEffect(() => {
@@ -87,15 +88,19 @@ export function MedicationList({ medications, onAdd, onUpdate, onDelete }: Props
       setError(`Couldn't delete: ${msg(err)}`)
     }
   }
+  const restore = async (m: Medication) => {
+    setFailed(null)
+    try {
+      await onAdd({ date: m.date, label: m.label })
+    } catch {
+      setFailed(m) // keep the values so Retry can try again
+    }
+  }
   const undo = async () => {
     if (!deleted) return
-    const { date: d, label: l } = deleted.m
+    const { m } = deleted
     setDeleted(null)
-    try {
-      await onAdd({ date: d, label: l })
-    } catch (err) {
-      setError(`Couldn't restore: ${msg(err)}`)
-    }
+    await restore(m)
   }
 
   const newest = [...medications].reverse()
@@ -115,6 +120,13 @@ export function MedicationList({ medications, onAdd, onUpdate, onDelete }: Props
         <button type="submit" className="btn-primary" disabled={busy}>Add</button>
       </form>
       {error && <div className="banner-err" role="alert">{error}</div>}
+      {failed && (
+        <div className="banner-err" role="alert">
+          Couldn't restore “{failed.label}”.{' '}
+          <button type="button" className="link-btn" onClick={() => void restore(failed)}>Retry</button>
+          <button type="button" className="link-btn" onClick={() => setFailed(null)}>Dismiss</button>
+        </div>
+      )}
       {newest.length === 0 ? (
         <p className="hist-empty">No medication changes yet</p>
       ) : (
