@@ -73,6 +73,25 @@ describe('MedicationList', () => {
     expect(onAdd).toHaveBeenCalledWith({ date: '2026-10-15', label: 'Raised to 10 mg' })
   })
 
+  it('ignores a second tap on Delete, but not a delete of another row', async () => {
+    const { onDelete } = setup()
+    onDelete.mockReturnValue(new Promise(() => {}))
+    const [newest, oldest] = screen.getAllByRole('button', { name: /^Delete/ })
+    await userEvent.dblClick(newest)
+    await userEvent.click(oldest)
+    expect(onDelete.mock.calls).toEqual([[2], [1]])
+  })
+
+  it('allows another try when a delete failed', async () => {
+    const { onDelete } = setup()
+    onDelete.mockRejectedValueOnce(new Error('offline'))
+    const [newest] = screen.getAllByRole('button', { name: /^Delete/ })
+    await userEvent.click(newest)
+    expect(await screen.findByRole('alert')).toHaveTextContent('offline')
+    await userEvent.click(newest)
+    expect(onDelete).toHaveBeenCalledTimes(2)
+  })
+
   it('keeps the deleted entry for a retry when Undo fails', async () => {
     const { onAdd } = setup()
     onAdd.mockRejectedValueOnce(new Error('offline'))
