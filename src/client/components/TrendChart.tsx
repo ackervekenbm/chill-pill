@@ -7,22 +7,17 @@ import {
   type TooltipContentProps, type TooltipValueType,
 } from 'recharts'
 import type { DayAverage, Medication, Settings } from '../../shared/types'
+import { dateFormat } from '../format'
 import { bp } from './SummaryStrip'
 
 // Colours come from CSS classes in trend.css (var() in SVG attributes is not reliable in every browser).
 const DAY = 86_400_000
 const ts = (day: string) => Date.parse(`${day}T00:00:00Z`)
-// en-GB abbreviates September to 'Sept'; keep every month at three letters.
-const fmt = (o: Intl.DateTimeFormatOptions) => {
-  const f = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', ...o })
-  return { format: (d: number | Date) => f.format(d).replace('Sept', 'Sep') }
-}
-const dayMonth = fmt({ day: 'numeric', month: 'short' })
-const month = fmt({ month: 'short' })
-const monthYear = fmt({ month: 'short', year: '2-digit' })
-const longDate = fmt({ weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
-const medDate = fmt({ day: 'numeric', month: 'short' })
-export const shortDate = (day: string) => medDate.format(ts(day))
+const dayMonth = dateFormat({ day: 'numeric', month: 'short' })
+const month = dateFormat({ month: 'short' })
+const monthYear = dateFormat({ month: 'short', year: '2-digit' })
+const longDate = dateFormat({ weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
+export const shortDate = (day: string) => dayMonth(ts(day))
 
 /** Weekly ticks for a month, otherwise month starts (thinned so about six fit on a phone). */
 function xTicks(start: number, end: number): { ticks: number[]; format: (t: number) => string } {
@@ -30,7 +25,7 @@ function xTicks(start: number, end: number): { ticks: number[]; format: (t: numb
   if (span <= 45) {
     const ticks = []
     for (let t = start; t <= end; t += 7 * DAY) ticks.push(t)
-    return { ticks, format: (t) => dayMonth.format(t) }
+    return { ticks, format: (t) => dayMonth(t) }
   }
   const s = new Date(start)
   const firsts = []
@@ -41,7 +36,7 @@ function xTicks(start: number, end: number): { ticks: number[]; format: (t: numb
   }
   const step = Math.max(1, Math.ceil(firsts.length / 7))
   const f = span > 400 ? monthYear : month
-  return { ticks: firsts.filter((_, i) => i % step === 0), format: (t) => f.format(t) }
+  return { ticks: firsts.filter((_, i) => i % step === 0), format: (t) => f(t) }
 }
 
 /** Padded to tens, always including both target lines. */
@@ -63,7 +58,7 @@ function Tip({ active, payload }: Pick<TooltipContentProps<TooltipValueType, str
   if (!d) return null
   return (
     <div className="trend-tip">
-      <b>{longDate.format(ts(d.day))}</b>
+      <b>{longDate(ts(d.day))}</b>
       <div className="trend-tip-avg">
         {bp(d)} <span>mmHg · pulse {Math.round(d.pulse)}/min{d.count > 1 ? ` · avg of ${d.count}` : ''}</span>
       </div>

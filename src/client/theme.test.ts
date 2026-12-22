@@ -3,7 +3,7 @@
 
 import { beforeEach, expect, it } from 'vitest'
 import { THEME_IDS } from '../shared/types'
-import { applyTheme, isThemeId, THEMES } from './theme'
+import { applyTheme, THEMES } from './theme'
 
 beforeEach(() => {
   document.head.innerHTML = '<meta name="theme-color" content="#000000">'
@@ -17,6 +17,4 @@ it('applyTheme sets data-theme and the browser chrome colour', () => {
 
 it('THEMES covers exactly THEME_IDS', () => {
   expect(THEMES.map((t) => t.id)).toEqual([...THEME_IDS])
-  expect(isThemeId('calm')).toBe(true)
-  expect(isThemeId('neon')).toBe(false)
 })

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Settings, ThemeId } from '../../shared/types'
 import { settingsSchema } from '../../shared/validation'
 import { exportUrl } from '../api'
+import { dateFormat } from '../format'
 import { applyTheme, THEMES } from '../theme'
 
 export interface BuildInfo {
@@ -32,11 +33,13 @@ const Ext = ({ href, children }: { href: string; children: string }) => (
   <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>
 )
 
+const builtDate = dateFormat({ timeZone: undefined, day: 'numeric', month: 'short', year: 'numeric' }) // local day
+
 function About({ build }: { build: BuildInfo }) {
   const gh = `https://github.com/${build.repo}`
   const owner = build.repo.split('/')[0]
   const t = build.time ? new Date(build.time) : null
-  const built = t && !isNaN(+t) ? t.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).replace('Sept', 'Sep') : ''
+  const built = t && !isNaN(+t) ? builtDate(t) : ''
   return (
     <section aria-labelledby="set-about">
       <h3 className="set-h" id="set-about">About</h3>

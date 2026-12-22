@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react'
 import { rangeStart } from '../../shared/dates'
 import { beforeAfter, dayAverages, inRange, summarize } from '../../shared/stats'
 import type { Medication, RangeId, Reading, Settings, WindowAverage } from '../../shared/types'
+import { dateFormat } from '../format'
 import { useNow } from '../useNow'
 import { diffText } from './BeforeAfterCard'
 import { RangeChips } from './RangeChips'
@@ -12,9 +13,8 @@ import { bp, daysText } from './SummaryStrip'
 import { TrendChart } from './TrendChart'
 
 const RANGES = (['1M', '3M', '6M', '1Y', 'All'] as const).map((value) => ({ value, label: value }))
-const fullDate = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' })
-// en-GB abbreviates September to 'Sept'; keep every month at three letters.
-const long = (day: string) => fullDate.format(Date.parse(`${day}T00:00:00Z`)).replace('Sept', 'Sep')
+const fullDate = dateFormat({ day: 'numeric', month: 'short', year: 'numeric' })
+const long = (day: string) => fullDate(Date.parse(`${day}T00:00:00Z`))
 
 const MAX_DATE = '9999-12-31' // keeps browsers from offering a five- or six-digit year
 /** A browser may still pass on a typed year above the maximum; treat that as not filled in. */
