@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest'
-import { newReadingSchema, fieldError, readingPatchSchema, newMedicationSchema, settingsSchema, importSchema } from './validation'
+import { newReadingSchema, fieldError, readingPatchSchema, newMedicationSchema, settingsSchema } from './validation'
 
 const ok = { takenAt: '2026-05-01T08:00', sys: 140, dia: 90, pulse: 70 }
 
@@ -40,10 +40,6 @@ describe('other schemas', () => {
   it('settings', () => {
     expect(settingsSchema.safeParse({ theme: 'calm', targetSys: 135, targetDia: 85 }).success).toBe(true)
     expect(settingsSchema.safeParse({ theme: 'nope', targetSys: 135, targetDia: 85 }).success).toBe(false)
-  })
-  it('import caps at 5000', () => {
-    expect(importSchema.safeParse(Array(5000).fill(ok)).success).toBe(true)
-    expect(importSchema.safeParse(Array(5001).fill(ok)).success).toBe(false)
   })
 })
 

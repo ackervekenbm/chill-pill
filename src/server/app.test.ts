@@ -130,6 +130,11 @@ describe('API', () => {
     expect((await request(app).get('/api/readings')).body).toHaveLength(2)
   })
 
+  it('imports many years of readings at once', async () => {
+    const rows = Array.from({ length: 6000 }, () => good)
+    expect((await request(mk()).post('/api/import').send(rows)).body).toEqual({ inserted: 6000, skipped: 0 })
+  })
+
   it('exports csv', async () => {
     const app = mk()
     await request(app).post('/api/readings').send({ ...good, note: 'a, "b"' })
