@@ -13,7 +13,12 @@ const app = createApp({ db, clientDist: path.join(process.cwd(), 'dist') })
 
 const host = env('HOST', '0.0.0.0')
 const port = envInt('PORT', 3000)
-const server = app.listen(port, host, () => {
+const server = app.listen(port, host, (err) => {
+  // Express 5 reports startup errors (port in use, no permission) here too.
+  if (err) {
+    console.error('chill-pill could not start:', err)
+    process.exit(1)
+  }
   console.log(`chill-pill listening on http://${host}:${port}`)
 })
 
