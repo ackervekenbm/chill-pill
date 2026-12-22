@@ -48,17 +48,25 @@ export function App() {
   const meds = (
     <MedicationList medications={data.medications} onAdd={data.addMedication} onUpdate={data.updateMedication} onDelete={data.removeMedication} />
   )
-  let body
-  if (view === 'settings') body = <SettingsScreen settings={data.settings} onSave={data.saveSettings} />
-  else if (desktop) {
-    body = (
-      <div className="desk-grid">
-        <div className="col">{today}{meds}</div>
-        <div className="col">{trend}{history}</div>
-      </div>
-    )
-  } else if (view === 'today') body = <>{today}{trend}</>
-  else body = view === 'history' ? history : meds
+  const settings = view === 'settings'
+  // History and Medication stay mounted while another tab is open: a running Undo or Retry lives in them.
+  const body = desktop ? (
+    <div className={settings ? undefined : 'desk-grid'} hidden={settings}>
+      <div className="col">{!settings && today}{meds}</div>
+      <div className="col">{!settings && trend}{history}</div>
+    </div>
+  ) : (
+    <>
+      {view === 'today' && <>{today}{trend}</>}
+      <div hidden={view !== 'history'}>{history}</div>
+      <div hidden={view !== 'medication'}>{meds}</div>
+    </>
+  )
 
-  return <Shell view={view} onView={setView}>{body}</Shell>
+  return (
+    <Shell view={view} onView={setView}>
+      {settings && <SettingsScreen settings={data.settings} onSave={data.saveSettings} />}
+      {body}
+    </Shell>
+  )
 }
