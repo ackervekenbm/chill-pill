@@ -68,6 +68,24 @@ describe('SettingsScreen', () => {
     expect(onSave).not.toHaveBeenCalled()
   })
 
+  it('takes over a change made on another device, and does not save the old values back', async () => {
+    const onSave = vi.fn().mockResolvedValue(undefined)
+    const { rerender } = render(<SettingsScreen settings={DEFAULT_SETTINGS} onSave={onSave} />)
+    rerender(<SettingsScreen settings={{ theme: 'dashboard', targetSys: 130, targetDia: 80 }} onSave={onSave} />)
+    expect(screen.getByRole('radio', { name: /Dark dashboard/ })).toBeChecked()
+    await userEvent.click(screen.getByLabelText('Systolic target'))
+    await userEvent.tab()
+    expect(screen.getByLabelText('Systolic target')).toHaveValue('130')
+    expect(onSave).not.toHaveBeenCalled()
+  })
+
+  it('keeps a half-typed target when something else changed', async () => {
+    const { rerender } = render(<SettingsScreen settings={DEFAULT_SETTINGS} onSave={vi.fn()} />)
+    await userEvent.type(screen.getByLabelText('Systolic target'), '{Backspace}')
+    rerender(<SettingsScreen settings={{ ...DEFAULT_SETTINGS, theme: 'editorial' }} onSave={vi.fn()} />)
+    expect(screen.getByLabelText('Systolic target')).toHaveValue('13')
+  })
+
   it('links to the export and the report', () => {
     setup()
     expect(screen.getByRole('link', { name: /Export CSV/ })).toHaveAttribute('href', '/api/export.csv')

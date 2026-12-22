@@ -79,6 +79,14 @@ export function SettingsScreen({ settings, onSave, build = BUILD }: Props) {
   const [theme, setTheme] = useState<ThemeId>(settings.theme)
   const [sys, setSys] = useState(String(settings.targetSys))
   const [dia, setDia] = useState(String(settings.targetDia))
+  // A refresh can bring a change from another device: take over what changed, keep the rest as typed.
+  const [shown, setShown] = useState(settings)
+  if (settings !== shown) {
+    setShown(settings)
+    if (settings.theme !== shown.theme) setTheme(settings.theme)
+    if (settings.targetSys !== shown.targetSys) setSys(String(settings.targetSys))
+    if (settings.targetDia !== shown.targetDia) setDia(String(settings.targetDia))
+  }
   // Every save builds on the latest settings, so a theme tap right after a target blur can't undo the target.
   const latest = useRef(settings)
   useEffect(() => {
