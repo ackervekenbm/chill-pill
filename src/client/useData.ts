@@ -1,7 +1,7 @@
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Medication, NewMedication, NewReading, Reading, ReadingPatch, Settings } from '../shared/types'
 import { DEFAULT_SETTINGS } from '../shared/types'
 import * as api from './api'
@@ -20,6 +20,18 @@ export function useData() {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+
+  const writes = useRef({ open: 0, done: 0 })
+  const write = useCallback(async <T,>(request: Promise<T>): Promise<T> => {
+    writes.current.open++
+    try {
+      const answer = await request
+      writes.current.done++
+      return answer
+    } finally {
+      writes.current.open--
+    }
+  }, [])
 
   const reload = useCallback(async () => {
     setLoading(true)
@@ -40,8 +52,11 @@ export function useData() {
   useEffect(() => {
     const onVisible = () => {
       if (document.visibilityState !== 'visible') return
+      const { done } = writes.current
       Promise.all([api.getReadings(), api.getMedications(), api.getSettings()]).then(
         ([r, m, s]) => {
+          // A save that overlaps this refresh makes its answer outdated: keep what the save put on screen.
+          if (writes.current.open > 0 || writes.current.done !== done) return
           setReadings(r)
           setMedications(m)
           setSettings(s)
@@ -59,38 +74,38 @@ export function useData() {
   }, [reload])
 
   const addReading = useCallback(async (r: NewReading) => {
-    const created = await api.addReading(r)
+    const created = await write(api.addReading(r))
     setReadings((all) => [...all, created].sort(byTime))
     return created
-  }, [])
+  }, [write])
   const updateReading = useCallback(async (id: number, p: ReadingPatch) => {
-    const updated = await api.patchReading(id, p)
+    const updated = await write(api.patchReading(id, p))
     setReadings((all) => all.map((x) => (x.id === id ? updated : x)).sort(byTime))
     return updated
-  }, [])
+  }, [write])
   const removeReading = useCallback(async (id: number) => {
-    await api.deleteReading(id)
+    await write(api.deleteReading(id))
     setReadings((all) => all.filter((x) => x.id !== id))
-  }, [])
+  }, [write])
   const addMedication = useCallback(async (m: NewMedication) => {
-    const created = await api.addMedication(m)
+    const created = await write(api.addMedication(m))
     setMedications((all) => [...all, created].sort(byDate))
     return created
-  }, [])
+  }, [write])
   const updateMedication = useCallback(async (id: number, p: Partial<NewMedication>) => {
-    const updated = await api.patchMedication(id, p)
+    const updated = await write(api.patchMedication(id, p))
     setMedications((all) => all.map((x) => (x.id === id ? updated : x)).sort(byDate))
     return updated
-  }, [])
+  }, [write])
   const removeMedication = useCallback(async (id: number) => {
-    await api.deleteMedication(id)
+    await write(api.deleteMedication(id))
     setMedications((all) => all.filter((x) => x.id !== id))
-  }, [])
+  }, [write])
   const saveSettings = useCallback(async (s: Settings) => {
-    const saved = await api.putSettings(s)
+    const saved = await write(api.putSettings(s))
     setSettings(saved)
     return saved
-  }, [])
+  }, [write])
 
   return {
     readings, medications, settings, loading, error,
