@@ -4,9 +4,7 @@
 import path from 'node:path'
 import { createApp } from './app'
 import { openDb } from './db'
-import { env, envInt, loadEnv } from './env'
-
-loadEnv()
+import { env, envInt } from './env'
 
 const db = openDb(env('DATA_DIR', path.join(process.cwd(), 'data')))
 const app = createApp({ db, clientDist: path.join(process.cwd(), 'dist') })
