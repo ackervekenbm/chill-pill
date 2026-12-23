@@ -163,3 +163,12 @@ it('leaves the form alone when it was changed before the reading turned out to b
   await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('131/82 is saved'))
   expect(screen.getByRole('textbox', { name: 'PULSE' })).toHaveValue('68')
 })
+
+it('leaves the error screen by itself once the connection is back', async () => {
+  const api = fakeApi()
+  api.failNext(3)
+  render(<App />)
+  await screen.findByRole('button', { name: 'Try again' })
+  window.dispatchEvent(new Event('online'))
+  expect(await screen.findByRole('navigation', { name: 'Main' })).toBeInTheDocument()
+})
