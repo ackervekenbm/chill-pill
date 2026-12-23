@@ -32,6 +32,7 @@ export function useData() {
         setReadings(r)
         setMedications(m)
         setSettings(s)
+        setError(null)
       },
       () => {},
     )
