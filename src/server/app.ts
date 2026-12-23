@@ -12,11 +12,14 @@ import {
 import { toCsv } from './csv'
 import * as q from './db'
 import type { CpDb } from './db'
+import { hostGuard } from './guard'
 
 export interface AppOptions {
   db: CpDb
   /** Built client to serve; omitted (or missing on disk) serves the API only. */
   clientDist?: string
+  /** Host names to answer to besides localhost and IP addresses, comma-separated. */
+  allowedHosts?: string
   /** The current time; injectable for tests. */
   now?: () => Date
 }
@@ -52,6 +55,7 @@ export function createApp(opts: AppOptions): express.Express {
   }
   const app = express()
   app.disable('x-powered-by')
+  app.use(hostGuard(opts.allowedHosts))
   app.use(express.json({ limit: '1mb' }))
 
   app.get('/api/health', (_req, res) => {

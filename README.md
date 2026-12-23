@@ -165,14 +165,17 @@ theme included. The browser keeps nothing. Back up that folder, or use
 tracking, no telemetry: the app doesn't call out to anything.
 
 There is **no login**, so keep Chill Pill on your home network or tailnet, and
-never forward a port to it from the internet.
+never forward a port to it from the internet. It answers to `localhost` and IP
+addresses; list any other host name in `ALLOWED_HOSTS`, so a hostile website
+can't reach it through a name of its own ([https.md](docs/deploy/https.md)).
 
 Chill Pill shows your numbers against the target you choose. It doesn't
 diagnose anything; talk to your doctor about what the numbers mean.
 
 ## Deployment
 
-One small process serves the app and its API; there is nothing to configure.
+One small process serves the app and its API; there is nothing to configure
+unless you open it through a host name.
 Pick a route in [docs/deploy/](docs/deploy/README.md):
 
 | Route | Guide |

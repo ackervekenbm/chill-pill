@@ -22,6 +22,8 @@ when judging impact:
   and delete readings. It is meant for a home network or tailnet only; never
   expose it to the internet, not even behind a reverse proxy, unless that
   proxy adds authentication.
+- **Known host names only.** It answers to `localhost`, IP addresses and the
+  names in `ALLOWED_HOSTS`, which closes DNS rebinding.
 - **Your health data stays on your own server.** Readings, notes, medication
   changes and settings live in one SQLite file (`/app/data/chill-pill.db` in
   the container). The app makes no outbound requests: no telemetry, no
