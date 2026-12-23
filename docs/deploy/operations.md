@@ -4,12 +4,13 @@ Part of the [deployment guides](README.md).
 
 ## Settings
 
-All optional. The image already sets them; in Docker change one with an
+All optional, and the defaults suit the image; in Docker change one with an
 `environment:` entry in the compose file, for bare Node with an
 `Environment=` line in the unit, only if you have a reason to.
 
 | Variable | Default | What it does |
 |---|---|---|
+| `ALLOWED_HOSTS` | none | Host names the app answers to besides `localhost` and IP addresses, comma-separated, e.g. `chill-pill.example.home,nas.local`. Needed for any name you open it through ([https.md](https.md#rules-for-any-proxy)) |
 | `PORT` | `3000` | Port the server listens on (fixed in Docker; map the host side instead) |
 | `HOST` | `0.0.0.0` | Address the server listens on |
 | `DATA_DIR` | `./data` (`/app/data` in the image) | Folder that holds `chill-pill.db` |
@@ -57,8 +58,9 @@ reopening the home-screen app) shows the new build.
 
 To pin a version instead of tracking `:latest`, use a commit tag,
 `ghcr.io/ackervekenbm/chill-pill:<sha7>`: every image published from `main` is
-also tagged with its 7-character commit SHA (listed on the repo's *Packages*
-page). Editing the `image:` line and starting the stack again is also how you
+also tagged with its 7-character commit SHA. Not every commit has an image
+(docs-only changes and quickly followed merges are skipped), so pick a tag from
+the repo's *Packages* page. Editing the `image:` line and starting the stack again is also how you
 roll back.
 
 ## Importing a spreadsheet (one time)

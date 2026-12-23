@@ -74,6 +74,7 @@ and save your first reading. The image is public and built for `amd64` and
 - The entry card opens on systolic with the number pad up, and jumps to diastolic and pulse as soon as a value is complete. Add a note if you like.
 - Date and time are filled in from your device's clock, in its time zone. Change them to add a reading you took earlier.
 - Saved by mistake? **Undo** takes it back.
+- Connection dropped while saving? The app warns that the reading may already be saved, and clears the form once it knows it is.
 - Readings before noon count as morning readings, from noon on as evening ones.
 
 </details>
@@ -165,14 +166,17 @@ theme included. The browser keeps nothing. Back up that folder, or use
 tracking, no telemetry: the app doesn't call out to anything.
 
 There is **no login**, so keep Chill Pill on your home network or tailnet, and
-never forward a port to it from the internet.
+never forward a port to it from the internet. It answers to `localhost` and IP
+addresses; list any other host name in `ALLOWED_HOSTS`, so a hostile website
+can't reach it through a name of its own ([https.md](docs/deploy/https.md)).
 
 Chill Pill shows your numbers against the target you choose. It doesn't
 diagnose anything; talk to your doctor about what the numbers mean.
 
 ## Deployment
 
-One small process serves the app and its API; there is nothing to configure.
+One small process serves the app and its API; there is nothing to configure
+unless you open it through a host name.
 Pick a route in [docs/deploy/](docs/deploy/README.md):
 
 | Route | Guide |
