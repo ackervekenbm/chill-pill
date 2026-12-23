@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import type { Medication, NewMedication } from '../../shared/types'
 import { useNow } from '../useNow'
 import { formatDay } from './HistoryList'
-import { UndoToast } from './UndoToast'
+import { useUndoDelete } from '../useUndoDelete'
 
 interface Props {
   medications: Medication[] // ascending by date
@@ -27,8 +27,6 @@ export function MedicationList({ medications, onAdd, onUpdate, onDelete }: Props
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [editing, setEditing] = useState<{ id: number; date: string; label: string } | null>(null)
-  const [deleted, setDeleted] = useState<{ m: Medication; n: number } | null>(null)
-  const [failed, setFailed] = useState<Medication | null>(null)
   const root = useRef<HTMLElement>(null)
   const back = useRef<number | 'heading' | null>(null) // where focus goes after an edit closes or a row goes away
   useEffect(() => {
@@ -78,35 +76,16 @@ export function MedicationList({ medications, onAdd, onUpdate, onDelete }: Props
     else if (e.key === 'Escape') { back.current = editing?.id ?? null; setError(null); setEditing(null) }
   }
 
-  const deleting = useRef(new Set<number>()) // ids on their way out, so a second tap doesn't fail on the first
-  const remove = async (m: Medication) => {
-    if (deleting.current.has(m.id)) return
-    deleting.current.add(m.id)
-    setError(null)
-    try {
-      await onDelete(m.id)
+  const { remove, notice } = useUndoDelete<Medication>({
+    what: 'Medication',
+    name: (m) => `“${m.label}”`,
+    onRemove: async (id) => {
+      setError(null)
+      await onDelete(id)
       back.current = 'heading'
-      setDeleted((d) => ({ m, n: (d?.n ?? 0) + 1 }))
-    } catch (err) {
-      setError(`Couldn't delete: ${msg(err)}`)
-    } finally {
-      deleting.current.delete(m.id)
-    }
-  }
-  const restore = async (m: Medication) => {
-    setFailed(null)
-    try {
-      await onAdd({ date: m.date, label: m.label })
-    } catch {
-      setFailed(m) // keep the values so Retry can try again
-    }
-  }
-  const undo = async () => {
-    if (!deleted) return
-    const { m } = deleted
-    setDeleted(null)
-    await restore(m)
-  }
+    },
+    onRestore: ({ date, label }) => onAdd({ date, label }),
+  })
 
   const newest = [...medications].reverse()
   return (
@@ -125,13 +104,7 @@ export function MedicationList({ medications, onAdd, onUpdate, onDelete }: Props
         <button type="submit" className="btn-primary" disabled={busy}>Add</button>
       </form>
       {error && <div className="banner-err" role="alert">{error}</div>}
-      {failed && (
-        <div className="banner-err" role="alert">
-          Couldn't restore “{failed.label}”.{' '}
-          <button type="button" className="link-btn" onClick={() => void restore(failed)}>Retry</button>
-          <button type="button" className="link-btn" onClick={() => setFailed(null)}>Dismiss</button>
-        </div>
-      )}
+      {notice}
       {newest.length === 0 ? (
         <p className="hist-empty">No medication changes yet</p>
       ) : (
@@ -158,7 +131,6 @@ export function MedicationList({ medications, onAdd, onUpdate, onDelete }: Props
           )}
         </ul>
       )}
-      {deleted && <UndoToast key={deleted.n} message="Medication deleted" onUndo={() => void undo()} onDone={() => setDeleted(null)} />}
     </section>
   )
 }

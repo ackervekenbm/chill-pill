@@ -121,3 +121,29 @@ it('keeps the warning when the save never arrived, and saves on the next try', a
   expect(screen.queryByRole('alert')).toBeNull()
   expect(api.readings()).toHaveLength(1)
 })
+
+/** The server stores the next write, but its answer never arrives. */
+const loseNextAnswer = (api: ReturnType<typeof fakeApi>) => {
+  const answer = api.fetch.getMockImplementation()!
+  api.fetch.mockImplementation(async (url, init) => {
+    const res = await answer(url, init)
+    if (init?.method !== 'POST') return res
+    api.fetch.mockImplementation(answer)
+    throw new TypeError('network')
+  })
+}
+
+it.each(['History', 'Medication'])('%s: warns that an undone delete may already be back when the answer got lost', async (name) => {
+  const api = fakeApi({ readings: [reading()], medications: [medication()] })
+  render(<App />)
+  await userEvent.click(await screen.findByRole('button', { name }))
+  if (name === 'History') await userEvent.click(screen.getByRole('button', { name: /Fri 20 Nov/ }))
+  await userEvent.click(screen.getByRole('button', { name: /^Delete/ }))
+  loseNextAnswer(api)
+  await userEvent.click(await screen.findByRole('button', { name: 'Undo' }))
+  const alert = await screen.findByRole('alert')
+  expect(alert).toHaveTextContent('may already be back')
+  expect(alert).not.toHaveTextContent("Couldn't restore")
+  // the list was reloaded, so the restored entry is there to see
+  expect(await screen.findByRole('button', { name: name === 'History' ? /Fri 20 Nov/ : /^Edit Started/ })).toBeInTheDocument()
+})
