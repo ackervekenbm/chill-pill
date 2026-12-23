@@ -4,6 +4,7 @@
 import { useCallback, useMemo, useRef, useState, type FormEvent } from 'react'
 import { isFuture, nowLocal } from '../../shared/dates'
 import type { NewReading, Reading } from '../../shared/types'
+import { isLostAnswer } from '../api'
 import { useNow } from '../useNow'
 import { dayAverages } from '../../shared/stats'
 import { checkReading, ReadingFields, type Field } from './ReadingFields'
@@ -27,6 +28,7 @@ export function TodayCard({ readings, onAdd, onUndo }: Props) {
   const [saving, setSaving] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [banner, setBanner] = useState<string | null>(null)
+  const [lost, setLost] = useState<NewReading | null>(null) // sent, but no answer came back
   const [saved, setSaved] = useState<{ id: number; n: number } | null>(null)
   const sysRef = useRef<HTMLInputElement | null>(null)
   const inFlight = useRef(false)
@@ -52,6 +54,7 @@ export function TodayCard({ readings, onAdd, onUndo }: Props) {
       inFlight.current = true
       setSaving(true)
       setBanner(null)
+      setLost(null)
       setErrors({})
       try {
         const r = await onAdd(parsed.data)
@@ -62,6 +65,7 @@ export function TodayCard({ readings, onAdd, onUndo }: Props) {
         setSaved({ id: r.id, n: r.takenAt.startsWith(today) ? count + 1 : count })
         if (!touch()) sysRef.current?.focus()
       } catch (err) {
+        if (isLostAnswer(err)) setLost(parsed.data)
         const { field, message } = err as { field?: string; message?: string }
         if (field) setErrors({ [field]: message ?? 'Invalid value' })
         else setBanner(message ?? 'Could not save. Try again.')
@@ -83,6 +87,12 @@ export function TodayCard({ readings, onAdd, onUndo }: Props) {
       setBanner(`Couldn't undo: ${(err as Error).message}`)
     }
   }
+
+  const lostIsSaved = lost && readings.some((r) =>
+    r.takenAt === lost.takenAt && r.sys === lost.sys && r.dia === lost.dia && r.pulse === lost.pulse && r.note === (lost.note ?? null))
+  const problem = !lost ? banner
+    : lostIsSaved ? `The connection dropped, but ${lost.sys}/${lost.dia} is already saved. No need to save it again.`
+      : `${banner} The reading may already be saved, so check before you save it again.`
 
   const t = takenAt.slice(11, 16) || '--:--'
   const timeLabel = takenAt.startsWith(today) ? t : `${takenAt.slice(8, 10)}/${takenAt.slice(5, 7)} ${t}`
@@ -129,7 +139,7 @@ export function TodayCard({ readings, onAdd, onUndo }: Props) {
           </>
         )}
 
-        {banner && <div className="banner-err" role="alert">{banner}</div>}
+        {problem && <div className="banner-err" role="alert">{problem}</div>}
         <button type="submit" className="btn-primary save" disabled={!valid || saving}>
           {saving ? 'Saving…' : `Save reading ${count + 1}`}
         </button>

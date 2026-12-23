@@ -22,16 +22,33 @@ export function useData() {
   const [error, setError] = useState<string | null>(null)
 
   const writes = useRef({ open: 0, done: 0 })
+  // Reload quietly. A failure keeps what is on screen (no error screen over typed values).
+  const refresh = useCallback(() => {
+    const { done } = writes.current
+    Promise.all([api.getReadings(), api.getMedications(), api.getSettings()]).then(
+      ([r, m, s]) => {
+        // A save that overlaps this refresh makes its answer outdated: keep what the save put on screen.
+        if (writes.current.open > 0 || writes.current.done !== done) return
+        setReadings(r)
+        setMedications(m)
+        setSettings(s)
+      },
+      () => {},
+    )
+  }, [])
   const write = useCallback(async <T,>(request: Promise<T>): Promise<T> => {
     writes.current.open++
     try {
       const answer = await request
       writes.current.done++
       return answer
+    } catch (e) {
+      if (api.isLostAnswer(e)) refresh() // it may have been stored: show what the server has
+      throw e
     } finally {
       writes.current.open--
     }
-  }, [])
+  }, [refresh])
 
   const reload = useCallback(async () => {
     setLoading(true)
@@ -48,25 +65,18 @@ export function useData() {
     }
   }, [])
 
-  // PWA resumed from the background: refresh quietly. A failure keeps what is on screen (no error screen over typed values).
+  // PWA resumed from the background, or the connection is back.
   useEffect(() => {
     const onVisible = () => {
-      if (document.visibilityState !== 'visible') return
-      const { done } = writes.current
-      Promise.all([api.getReadings(), api.getMedications(), api.getSettings()]).then(
-        ([r, m, s]) => {
-          // A save that overlaps this refresh makes its answer outdated: keep what the save put on screen.
-          if (writes.current.open > 0 || writes.current.done !== done) return
-          setReadings(r)
-          setMedications(m)
-          setSettings(s)
-        },
-        () => {},
-      )
+      if (document.visibilityState === 'visible') refresh()
     }
     document.addEventListener('visibilitychange', onVisible)
-    return () => document.removeEventListener('visibilitychange', onVisible)
-  }, [])
+    window.addEventListener('online', refresh)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener('online', refresh)
+    }
+  }, [refresh])
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- initial load
