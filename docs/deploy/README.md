@@ -50,7 +50,7 @@ Raspberry Pi with a 64-bit OS is fine.
 
 ## Versions and tags
 
-Images are built from every commit on `main` and published to
+Images are built from `main` and published to
 `ghcr.io/ackervekenbm/chill-pill` as `:latest` and `:<sha7>`, for `amd64` and
 `arm64`. The package is public, so pulling needs no login.
 [operations.md](operations.md#rollback) has how to pin or roll back.

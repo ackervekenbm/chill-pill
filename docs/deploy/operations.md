@@ -58,8 +58,9 @@ reopening the home-screen app) shows the new build.
 
 To pin a version instead of tracking `:latest`, use a commit tag,
 `ghcr.io/ackervekenbm/chill-pill:<sha7>`: every image published from `main` is
-also tagged with its 7-character commit SHA (listed on the repo's *Packages*
-page). Editing the `image:` line and starting the stack again is also how you
+also tagged with its 7-character commit SHA. Not every commit has an image
+(docs-only changes and quickly followed merges are skipped), so pick a tag from
+the repo's *Packages* page. Editing the `image:` line and starting the stack again is also how you
 roll back.
 
 ## Importing a spreadsheet (one time)
