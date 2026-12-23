@@ -1,7 +1,7 @@
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { useCallback, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useMemo, useRef, useState, type FormEvent } from 'react'
 import { isFuture, nowLocal } from '../../shared/dates'
 import type { NewReading, Reading } from '../../shared/types'
 import { isLostAnswer } from '../api'
@@ -12,6 +12,9 @@ import { UndoToast } from './UndoToast'
 
 // A focus the user didn't tap gets no keyboard or caret on phones (iOS), only a ring that hides the – placeholder (#21).
 const touch = () => typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches
+
+const sameEntry = (a: NewReading, b: NewReading) =>
+  a.sys === b.sys && a.dia === b.dia && a.pulse === b.pulse && (a.note ?? null) === (b.note ?? null)
 
 interface Props {
   readings: Reading[]
@@ -46,36 +49,46 @@ export function TodayCard({ readings, onAdd, onUndo }: Props) {
     setErrors((e) => Object.fromEntries(Object.entries(e).filter(([k]) => k !== f)))
   }
 
-  const submit = useCallback(
-    async (e: FormEvent) => {
-      e.preventDefault()
-      if (!parsed?.success || inFlight.current) return
-      if (isFuture(parsed.data.takenAt, nowLocal())) return setErrors({ takenAt: 'Reading is in the future' })
-      inFlight.current = true
-      setSaving(true)
-      setBanner(null)
-      setLost(null)
-      setErrors({})
-      try {
-        const r = await onAdd(parsed.data)
-        setText({ sys: '', dia: '', pulse: '' })
-        setNote('')
-        setNoteOpen(false)
-        setPicked(null)
-        setSaved({ id: r.id, n: r.takenAt.startsWith(today) ? count + 1 : count })
-        if (!touch()) sysRef.current?.focus()
-      } catch (err) {
-        if (isLostAnswer(err)) setLost(parsed.data)
-        const { field, message } = err as { field?: string; message?: string }
-        if (field) setErrors({ [field]: message ?? 'Invalid value' })
-        else setBanner(message ?? 'Could not save. Try again.')
-      } finally {
-        inFlight.current = false
-        setSaving(false)
-      }
-    },
-    [parsed, onAdd, today, count],
-  )
+  const clearForm = () => {
+    setText({ sys: '', dia: '', pulse: '' })
+    setNote('')
+    setNoteOpen(false)
+    setPicked(null)
+  }
+
+  // The answer got lost, but a reload shows the reading: say so, and don't leave it ready to be saved twice.
+  if (lost && readings.some((r) => r.takenAt === lost.takenAt && sameEntry(r, lost))) {
+    setLost(null)
+    setBanner(`The connection dropped, but ${lost.sys}/${lost.dia} is saved.`)
+    if (parsed?.success && sameEntry(parsed.data, lost) && (picked ?? lost.takenAt) === lost.takenAt) clearForm()
+  }
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    if (!parsed?.success || inFlight.current) return
+    if (isFuture(parsed.data.takenAt, nowLocal())) return setErrors({ takenAt: 'Reading is in the future' })
+    inFlight.current = true
+    setSaving(true)
+    setBanner(null)
+    setLost(null)
+    setErrors({})
+    try {
+      const r = await onAdd(parsed.data)
+      clearForm()
+      setSaved({ id: r.id, n: r.takenAt.startsWith(today) ? count + 1 : count })
+      if (!touch()) sysRef.current?.focus()
+    } catch (err) {
+      const { field, message } = err as { field?: string; message?: string }
+      if (isLostAnswer(err)) {
+        setLost(parsed.data)
+        setBanner(`${message} The reading may already be saved, so check before you save it again.`)
+      } else if (field) setErrors({ [field]: message ?? 'Invalid value' })
+      else setBanner(message ?? 'Could not save. Try again.')
+    } finally {
+      inFlight.current = false
+      setSaving(false)
+    }
+  }
 
   const undo = async () => {
     if (!saved) return
@@ -87,12 +100,6 @@ export function TodayCard({ readings, onAdd, onUndo }: Props) {
       setBanner(`Couldn't undo: ${(err as Error).message}`)
     }
   }
-
-  const lostIsSaved = lost && readings.some((r) =>
-    r.takenAt === lost.takenAt && r.sys === lost.sys && r.dia === lost.dia && r.pulse === lost.pulse && r.note === (lost.note ?? null))
-  const problem = !lost ? banner
-    : lostIsSaved ? `The connection dropped, but ${lost.sys}/${lost.dia} is already saved. No need to save it again.`
-      : `${banner} The reading may already be saved, so check before you save it again.`
 
   const t = takenAt.slice(11, 16) || '--:--'
   const timeLabel = takenAt.startsWith(today) ? t : `${takenAt.slice(8, 10)}/${takenAt.slice(5, 7)} ${t}`
@@ -139,7 +146,7 @@ export function TodayCard({ readings, onAdd, onUndo }: Props) {
           </>
         )}
 
-        {problem && <div className="banner-err" role="alert">{problem}</div>}
+        {banner && <div className="banner-err" role="alert">{banner}</div>}
         <button type="submit" className="btn-primary save" disabled={!valid || saving}>
           {saving ? 'Saving…' : `Save reading ${count + 1}`}
         </button>

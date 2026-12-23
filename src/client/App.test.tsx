@@ -87,8 +87,10 @@ it('warns after a lost answer, and says so once the reading turns out to be save
   expect(screen.getByRole('textbox', { name: 'SYS' })).toHaveValue('131')
   reconnect()
   window.dispatchEvent(new Event('online'))
-  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('131/82 is already saved'))
+  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('131/82 is saved'))
   expect(api.readings()).toHaveLength(1)
+  expect(screen.getByRole('textbox', { name: 'SYS' })).toHaveValue('')
+  expect(screen.getByRole('button', { name: /^Save reading/ })).toBeDisabled()
 })
 
 it('reloads at once after a lost answer', async () => {
@@ -102,7 +104,7 @@ it('reloads at once after a lost answer', async () => {
     return res
   })
   await userEvent.click(screen.getByRole('button', { name: 'Save reading 1' }))
-  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('131/82 is already saved'))
+  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('131/82 is saved'))
 })
 
 it('keeps the warning when the save never arrived, and saves on the next try', async () => {
@@ -146,4 +148,18 @@ it.each(['History', 'Medication'])('%s: warns that an undone delete may already 
   expect(alert).not.toHaveTextContent("Couldn't restore")
   // the list was reloaded, so the restored entry is there to see
   expect(await screen.findByRole('button', { name: name === 'History' ? /Fri 20 Nov/ : /^Edit Started/ })).toBeInTheDocument()
+})
+
+it('leaves the form alone when it was changed before the reading turned out to be saved', async () => {
+  const api = fakeApi()
+  render(<App />)
+  await typeReading()
+  const reconnect = dropConnection(api, true)
+  await userEvent.click(screen.getByRole('button', { name: 'Save reading 1' }))
+  await screen.findByRole('alert')
+  await userEvent.type(screen.getByRole('textbox', { name: 'PULSE' }), '{Backspace}8')
+  reconnect()
+  window.dispatchEvent(new Event('online'))
+  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('131/82 is saved'))
+  expect(screen.getByRole('textbox', { name: 'PULSE' })).toHaveValue('68')
 })
