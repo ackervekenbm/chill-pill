@@ -14,6 +14,9 @@ export class ApiError extends Error {
   }
 }
 
+/** No usable answer (connection dropped, or a garbled success): a write may or may not have been stored. */
+export const isLostAnswer = (e: unknown): boolean => e instanceof ApiError && e.status < 400
+
 async function req<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, init).catch(() => {
     throw new ApiError(0, "Can't reach Chill Pill. Check your connection.")

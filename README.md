@@ -74,6 +74,7 @@ and save your first reading. The image is public and built for `amd64` and
 - The entry card opens on systolic with the number pad up, and jumps to diastolic and pulse as soon as a value is complete. Add a note if you like.
 - Date and time are filled in from your device's clock, in its time zone. Change them to add a reading you took earlier.
 - Saved by mistake? **Undo** takes it back.
+- Connection dropped while saving? The app warns that the reading may already be saved, and tells you once it knows it is.
 - Readings before noon count as morning readings, from noon on as evening ones.
 
 </details>
