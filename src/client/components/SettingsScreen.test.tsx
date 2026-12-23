@@ -88,6 +88,18 @@ describe('SettingsScreen', () => {
     expect(onSave).not.toHaveBeenCalled()
   })
 
+  it('keeps what is typed while the previous save is answered', async () => {
+    const { rerender } = render(<SettingsScreen settings={DEFAULT_SETTINGS} onSave={() => new Promise(() => {})} />)
+    const sys = screen.getByLabelText('Systolic target')
+    await userEvent.clear(sys)
+    await userEvent.type(sys, '130')
+    await userEvent.tab()
+    await userEvent.clear(sys)
+    await userEvent.type(sys, '12')
+    rerender(<SettingsScreen settings={{ ...DEFAULT_SETTINGS, targetSys: 130 }} onSave={vi.fn()} />)
+    expect(sys).toHaveValue('12')
+  })
+
   it('keeps a half-typed target when something else changed', async () => {
     const { rerender } = render(<SettingsScreen settings={DEFAULT_SETTINGS} onSave={vi.fn()} />)
     await userEvent.type(screen.getByLabelText('Systolic target'), '{Backspace}')

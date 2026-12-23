@@ -6,7 +6,7 @@ import type { NewReading, Reading, ReadingPatch, Settings } from '../../shared/t
 import { dayAverages } from '../../shared/stats'
 import { DayDetail } from './DayDetail'
 import { HistoryList } from './HistoryList'
-import { UndoToast } from './UndoToast'
+import { useUndoDelete } from '../useUndoDelete'
 
 interface Props {
   readings: Reading[]
@@ -20,31 +20,20 @@ interface Props {
 export function HistoryPanel({ readings, settings, onAdd, onUpdate, onRemove }: Props) {
   const days = useMemo(() => dayAverages(readings), [readings])
   const [open, setOpen] = useState<string | null>(null)
-  const [deleted, setDeleted] = useState<{ r: Reading; n: number } | null>(null)
-  const [error, setError] = useState<string | null>(null)
   const root = useRef<HTMLElement>(null)
   const returnTo = useRef<string | null>(null)
-  const [failed, setFailed] = useState<Reading | null>(null)
   const day = open ? days.find((d) => d.day === open) : undefined // an emptied day falls back to the list
   if (open && !day) {
     returnTo.current ??= '' // no row to return to; the effect below focuses the heading
     setOpen(null)
   }
 
-  const deleting = useRef(new Set<number>()) // ids on their way out, so a second tap doesn't fail on the first
-  const remove = async (r: Reading) => {
-    if (deleting.current.has(r.id)) return
-    deleting.current.add(r.id)
-    setError(null)
-    try {
-      await onRemove(r.id)
-      setDeleted((d) => ({ r, n: (d?.n ?? 0) + 1 }))
-    } catch (e) {
-      setError(`Couldn't delete: ${(e as Error).message}`)
-    } finally {
-      deleting.current.delete(r.id)
-    }
-  }
+  const { remove, notice } = useUndoDelete<Reading>({
+    what: 'Reading',
+    name: () => 'the reading',
+    onRemove,
+    onRestore: ({ takenAt, sys, dia, pulse, note }) => onAdd({ takenAt, sys, dia, pulse, note }),
+  })
   // Back (or an emptied day) lands on the list: return focus to that day's row, else the card heading.
   useEffect(() => {
     if (day) return
@@ -55,40 +44,15 @@ export function HistoryPanel({ readings, settings, onAdd, onUpdate, onRemove }: 
     returnTo.current = null
   }, [day])
 
-  const restore = async (r: Reading) => {
-    const { takenAt, sys, dia, pulse, note } = r
-    setFailed(null)
-    setError(null)
-    try {
-      await onAdd({ takenAt, sys, dia, pulse, note })
-    } catch {
-      setFailed(r) // keep the values so Retry can try again
-    }
-  }
-  const undo = async () => {
-    if (!deleted) return
-    const r = deleted.r
-    setDeleted(null)
-    await restore(r)
-  }
-
   return (
     <section className="card history" aria-label="History" ref={root}>
       <h2 className="card-title" tabIndex={-1}>History</h2>
-      {error && <div className="banner-err" role="alert">{error}</div>}
-      {failed && (
-        <div className="banner-err" role="alert">
-          Couldn't restore the reading.{' '}
-          <button type="button" className="link-btn" onClick={() => void restore(failed)}>Retry</button>
-          <button type="button" className="link-btn" onClick={() => setFailed(null)}>Dismiss</button>
-        </div>
-      )}
+      {notice}
       {day ? (
         <DayDetail day={day} onEdit={onUpdate} onDelete={(r) => void remove(r)} onClose={() => { returnTo.current = open; setOpen(null) }} />
       ) : (
         <HistoryList days={days} settings={settings} onOpen={setOpen} />
       )}
-      {deleted && <UndoToast key={deleted.n} message="Reading deleted" onUndo={() => void undo()} onDone={() => setDeleted(null)} />}
     </section>
   )
 }

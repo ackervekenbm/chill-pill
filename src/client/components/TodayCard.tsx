@@ -1,9 +1,10 @@
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { useCallback, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useMemo, useRef, useState, type FormEvent } from 'react'
 import { isFuture, nowLocal } from '../../shared/dates'
 import type { NewReading, Reading } from '../../shared/types'
+import { isLostAnswer } from '../api'
 import { useNow } from '../useNow'
 import { dayAverages } from '../../shared/stats'
 import { checkReading, ReadingFields, type Field } from './ReadingFields'
@@ -11,6 +12,9 @@ import { UndoToast } from './UndoToast'
 
 // A focus the user didn't tap gets no keyboard or caret on phones (iOS), only a ring that hides the – placeholder (#21).
 const touch = () => typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches
+
+const sameEntry = (a: NewReading, b: NewReading) =>
+  a.sys === b.sys && a.dia === b.dia && a.pulse === b.pulse && (a.note ?? null) === (b.note ?? null)
 
 interface Props {
   readings: Reading[]
@@ -27,6 +31,7 @@ export function TodayCard({ readings, onAdd, onUndo }: Props) {
   const [saving, setSaving] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [banner, setBanner] = useState<string | null>(null)
+  const [lost, setLost] = useState<NewReading | null>(null) // sent, but no answer came back
   const [saved, setSaved] = useState<{ id: number; n: number } | null>(null)
   const sysRef = useRef<HTMLInputElement | null>(null)
   const inFlight = useRef(false)
@@ -44,34 +49,46 @@ export function TodayCard({ readings, onAdd, onUndo }: Props) {
     setErrors((e) => Object.fromEntries(Object.entries(e).filter(([k]) => k !== f)))
   }
 
-  const submit = useCallback(
-    async (e: FormEvent) => {
-      e.preventDefault()
-      if (!parsed?.success || inFlight.current) return
-      if (isFuture(parsed.data.takenAt, nowLocal())) return setErrors({ takenAt: 'Reading is in the future' })
-      inFlight.current = true
-      setSaving(true)
-      setBanner(null)
-      setErrors({})
-      try {
-        const r = await onAdd(parsed.data)
-        setText({ sys: '', dia: '', pulse: '' })
-        setNote('')
-        setNoteOpen(false)
-        setPicked(null)
-        setSaved({ id: r.id, n: r.takenAt.startsWith(today) ? count + 1 : count })
-        if (!touch()) sysRef.current?.focus()
-      } catch (err) {
-        const { field, message } = err as { field?: string; message?: string }
-        if (field) setErrors({ [field]: message ?? 'Invalid value' })
-        else setBanner(message ?? 'Could not save. Try again.')
-      } finally {
-        inFlight.current = false
-        setSaving(false)
-      }
-    },
-    [parsed, onAdd, today, count],
-  )
+  const clearForm = () => {
+    setText({ sys: '', dia: '', pulse: '' })
+    setNote('')
+    setNoteOpen(false)
+    setPicked(null)
+  }
+
+  // The answer got lost, but a reload shows the reading: say so, and don't leave it ready to be saved twice.
+  if (lost && readings.some((r) => r.takenAt === lost.takenAt && sameEntry(r, lost))) {
+    setLost(null)
+    setBanner(`The connection dropped, but ${lost.sys}/${lost.dia} is saved.`)
+    if (parsed?.success && sameEntry(parsed.data, lost) && (picked ?? lost.takenAt) === lost.takenAt) clearForm()
+  }
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    if (!parsed?.success || inFlight.current) return
+    if (isFuture(parsed.data.takenAt, nowLocal())) return setErrors({ takenAt: 'Reading is in the future' })
+    inFlight.current = true
+    setSaving(true)
+    setBanner(null)
+    setLost(null)
+    setErrors({})
+    try {
+      const r = await onAdd(parsed.data)
+      clearForm()
+      setSaved({ id: r.id, n: r.takenAt.startsWith(today) ? count + 1 : count })
+      if (!touch()) sysRef.current?.focus()
+    } catch (err) {
+      const { field, message } = err as { field?: string; message?: string }
+      if (isLostAnswer(err)) {
+        setLost(parsed.data)
+        setBanner(`${message} The reading may already be saved, so check before you save it again.`)
+      } else if (field) setErrors({ [field]: message ?? 'Invalid value' })
+      else setBanner(message ?? 'Could not save. Try again.')
+    } finally {
+      inFlight.current = false
+      setSaving(false)
+    }
+  }
 
   const undo = async () => {
     if (!saved) return

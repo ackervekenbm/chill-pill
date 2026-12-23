@@ -34,6 +34,7 @@ a port to it from the internet.
 | --- | --- |
 | Port | The app listens on `3000` (`PORT`). In Docker that is fixed; you choose the host side (the examples use `8184`) |
 | Listen address | `HOST`, default `0.0.0.0` |
+| Host names | `localhost` and IP addresses always work; list any other name in `ALLOWED_HOSTS` ([https.md](https.md#rules-for-any-proxy)) |
 | Data | `DATA_DIR` (default `./data`, `/app/data` in the image) holds `chill-pill.db`. The only state |
 | Web app files | `dist/`, next to where the server is started |
 | Health | `GET /api/health` → `200 {"ok":true}` |
@@ -49,7 +50,7 @@ Raspberry Pi with a 64-bit OS is fine.
 
 ## Versions and tags
 
-Images are built from every commit on `main` and published to
+Images are built from `main` and published to
 `ghcr.io/ackervekenbm/chill-pill` as `:latest` and `:<sha7>`, for `amd64` and
 `arm64`. The package is public, so pulling needs no login.
 [operations.md](operations.md#rollback) has how to pin or roll back.

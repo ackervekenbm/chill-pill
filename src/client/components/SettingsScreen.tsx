@@ -84,8 +84,8 @@ export function SettingsScreen({ settings, onSave, build = BUILD }: Props) {
   if (settings !== shown) {
     setShown(settings)
     if (settings.theme !== shown.theme) setTheme(settings.theme)
-    if (settings.targetSys !== shown.targetSys) setSys(String(settings.targetSys))
-    if (settings.targetDia !== shown.targetDia) setDia(String(settings.targetDia))
+    if (sys === String(shown.targetSys)) setSys(String(settings.targetSys))
+    if (dia === String(shown.targetDia)) setDia(String(settings.targetDia))
   }
   // Every save builds on the latest settings, so a theme tap right after a target blur can't undo the target.
   const latest = useRef(settings)

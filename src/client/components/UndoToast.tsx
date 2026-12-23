@@ -8,15 +8,14 @@ interface Props {
   message: string
   onUndo: () => void
   onDone: () => void
-  timeoutMs?: number
 }
 
-export function UndoToast({ message, onUndo, onDone, timeoutMs = 6000 }: Props) {
+export function UndoToast({ message, onUndo, onDone }: Props) {
   useEffect(() => {
-    const t = setTimeout(() => onDone(), timeoutMs)
+    const t = setTimeout(() => onDone(), 6000)
     return () => clearTimeout(t)
   // eslint-disable-next-line react-hooks/exhaustive-deps -- restart only when the toast is replaced (keyed by the caller)
-  }, [timeoutMs])
+  }, [])
   // On the body, so it stays visible when its card's tab is hidden.
   return createPortal(
     <div className="toast" role="status">
