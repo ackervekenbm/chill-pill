@@ -65,6 +65,12 @@ describe('MedicationList', () => {
     expect(onUpdate).toHaveBeenCalledTimes(1)
   })
 
+  it('offers four-digit years only, when adding and when editing', async () => {
+    setup()
+    await userEvent.click(screen.getAllByRole('button', { name: /^Edit/ })[0])
+    for (const label of ['Date', 'Edit date']) expect(screen.getByLabelText(label)).toHaveAttribute('max', '9999-12-31')
+  })
+
   it('deletes at once and Undo re-adds the same date and label', async () => {
     const { onDelete, onAdd } = setup()
     await userEvent.click(screen.getAllByRole('button', { name: /^Delete/ })[0])

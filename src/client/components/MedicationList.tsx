@@ -112,7 +112,7 @@ export function MedicationList({ medications, onAdd, onUpdate, onDelete }: Props
           {newest.map((m) =>
             editing?.id === m.id ? (
               <li key={m.id} className="med-row editing" onKeyDown={onKey}>
-                <input className="field" type="date" aria-label="Edit date" value={editing.date} onChange={(e) => setEditing({ ...editing, date: e.target.value })} />
+                <input className="field" type="date" aria-label="Edit date" max="9999-12-31" value={editing.date} onChange={(e) => setEditing({ ...editing, date: e.target.value })} />
                 <input className="field grow" aria-label="Edit label" maxLength={120} value={editing.label} autoFocus onChange={(e) => setEditing({ ...editing, label: e.target.value })} />
                 <button type="button" className="link-btn" disabled={busy} onClick={() => void save()}>Save</button>
                 <button type="button" className="link-btn" onClick={() => { back.current = m.id; setError(null); setEditing(null) }}>Cancel</button>
