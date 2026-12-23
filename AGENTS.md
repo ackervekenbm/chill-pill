@@ -79,7 +79,9 @@ scripts/check-headers.mjs --fix` adds it (files are checked once `git add`ed).
   `/app/data` (`chill-pill.db`), port `3000`, `HEALTHCHECK` on `/api/health`.
   `docker-entrypoint.sh` (installed as `chill-pill-entrypoint`) hands the data
   folder to `node` and drops root with `su-exec`. Settings: `PORT`, `HOST`,
-  `DATA_DIR` (see `docs/deploy/operations.md`). Keep `.dockerignore` excluding
+  `DATA_DIR`, `ALLOWED_HOSTS` (see `docs/deploy/operations.md`). `hostGuard`
+  (`src/server/guard.ts`) answers only to `localhost`, IP addresses and those
+  names, which closes DNS rebinding. Keep `.dockerignore` excluding
   `data/`, so a local database never ends up in an image.
 - Deployment docs: one guide per route in `docs/deploy/` (`README.md` picks
   the route and states the contract they share): prebuilt image, OpenMediaVault

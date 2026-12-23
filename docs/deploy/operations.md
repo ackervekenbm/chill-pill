@@ -4,12 +4,13 @@ Part of the [deployment guides](README.md).
 
 ## Settings
 
-All optional. The image already sets them; in Docker change one with an
+All optional, and the defaults suit the image; in Docker change one with an
 `environment:` entry in the compose file, for bare Node with an
 `Environment=` line in the unit, only if you have a reason to.
 
 | Variable | Default | What it does |
 |---|---|---|
+| `ALLOWED_HOSTS` | none | Host names the app answers to besides `localhost` and IP addresses, comma-separated, e.g. `chill-pill.example.home,nas.local`. Needed for any name you open it through ([https.md](https.md#rules-for-any-proxy)) |
 | `PORT` | `3000` | Port the server listens on (fixed in Docker; map the host side instead) |
 | `HOST` | `0.0.0.0` | Address the server listens on |
 | `DATA_DIR` | `./data` (`/app/data` in the image) | Folder that holds `chill-pill.db` |

@@ -7,7 +7,7 @@ import { openDb } from './db'
 import { env, envInt } from './env'
 
 const db = openDb(env('DATA_DIR', path.join(process.cwd(), 'data')))
-const app = createApp({ db, clientDist: path.join(process.cwd(), 'dist') })
+const app = createApp({ db, clientDist: path.join(process.cwd(), 'dist'), allowedHosts: process.env.ALLOWED_HOSTS })
 
 const host = env('HOST', '0.0.0.0')
 const port = envInt('PORT', 3000)
