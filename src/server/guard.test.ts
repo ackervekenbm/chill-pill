@@ -35,6 +35,14 @@ describe('host names', () => {
     expect(await statusFor('evil.example', listed)).toBe(421)
   })
 
+  it.each(['nas.local:8184', 'http://nas.local:8184', 'https://nas.local/', 'HTTPS://NAS.local'])(
+    'takes a name listed as %s',
+    async (listed) => {
+      expect(await statusFor('nas.local:8184', listed)).toBe(200)
+      expect(await statusFor('evil.example', listed)).toBe(421)
+    },
+  )
+
   it('refuses before a write, and says what to set', async () => {
     const app = createApp({ db: tempDb().db })
     const res = await request(app).post('/api/health').set('Host', 'evil.example').type('json').send('{bad')
