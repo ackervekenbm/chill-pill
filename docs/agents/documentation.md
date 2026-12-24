@@ -18,7 +18,8 @@ affected, strike it through in the PR checklist. The agent docs (`AGENTS.md`,
 `docs/agents/`) and `docs/deploy/` follow the same rule.
 
 New facts go in the topic file or the nested `AGENTS.md` they belong to; the
-root `AGENTS.md` keeps only what every task needs and stays under 50 lines.
+root `AGENTS.md` keeps only what every task needs. Aim for about 50 lines there,
+but don't cut or squeeze useful rules to hit the number.
 
 ## Screenshots
 
