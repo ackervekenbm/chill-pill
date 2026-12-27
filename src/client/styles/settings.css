@@ -12,13 +12,16 @@
 .med-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .med-row { display: flex; align-items: center; gap: 8px; min-height: 60px; padding: 8px 8px 8px 14px; background: var(--inset); border-radius: 14px; }
 .med-row.editing { flex-wrap: wrap; padding: 10px; }
+.med-row.editing .grow { flex-basis: 100%; }
+.med-row.editing [type='date'] { margin-right: auto; }
 .med-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--med); flex: none; }
 .med-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .med-label { font-weight: 600; overflow-wrap: anywhere; }
 .med-date { font-size: 0.82rem; color: var(--muted); }
 
 .set-h { margin: 22px 0 8px; font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
-.theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 480px; }
+.theme-grid + .muted { margin-top: 10px; }
 .theme-card { display: flex; flex-direction: column; gap: 8px; padding: 8px; background: var(--inset); border: 2px solid transparent; border-radius: 16px; cursor: pointer; }
 .theme-card.on { border-color: var(--accent-solid); }
 .theme-card:has(input:focus-visible) { outline: 3px solid var(--accent-solid); outline-offset: 2px; }
@@ -37,5 +40,6 @@
 .about dd { margin: 0; overflow-wrap: anywhere; }
 .about a { color: var(--accent); }
 @media (max-width: 420px) { .theme-name { font-size: 0.78rem; } }
-.fld .field { width: 100%; min-width: 0; box-sizing: border-box; }
+/* On the card itself a field needs the inset colour to stand out. */
+.fld .field { width: 100%; min-width: 0; background: var(--inset); color: var(--text); }
 .target-row .fld { min-width: 0; }
