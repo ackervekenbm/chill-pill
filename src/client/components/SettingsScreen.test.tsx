@@ -124,7 +124,7 @@ describe('About', () => {
     const about = within(screen.getByRole('region', { name: 'About' }))
     expect(about.getByText('development build')).toBeInTheDocument()
     expect(href('ackervekenbm/chill-pill')).toBe('https://github.com/ackervekenbm/chill-pill')
-    expect(href('Report an issue')).toBe('https://github.com/ackervekenbm/chill-pill/issues')
+    expect(href('Report an issue')).toBe('https://github.com/ackervekenbm/chill-pill/issues/new?template=bug.yml&version=dev')
     expect(href('ackervekenbm')).toBe('https://github.com/ackervekenbm')
     expect(href('AGPL-3.0-or-later')).toBe('https://github.com/ackervekenbm/chill-pill/blob/main/LICENSE')
   })
@@ -133,6 +133,7 @@ describe('About', () => {
     const build = { sha: 'abcdef1234567890', time: '2026-11-19T14:05:00+01:00', repo: 'someone/chill-pill', license: '' }
     render(<SettingsScreen settings={DEFAULT_SETTINGS} onSave={vi.fn()} build={build} />)
     expect(href('abcdef1')).toBe('https://github.com/someone/chill-pill/commit/abcdef1234567890')
+    expect(href('Report an issue')).toBe('https://github.com/someone/chill-pill/issues/new?template=bug.yml&version=abcdef1234567890')
     expect(screen.getByText(/19 Nov 2026/)).toBeInTheDocument()
     expect(screen.getByText('not chosen yet')).toBeInTheDocument()
     for (const a of within(screen.getByRole('region', { name: 'About' })).getAllByRole('link')) expect(a).toHaveAttribute('rel', 'noopener noreferrer')
