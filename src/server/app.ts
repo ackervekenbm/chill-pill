@@ -180,6 +180,7 @@ function serveClient(app: express.Express, distDir: string | undefined): void {
   )
   app.get(/.*/, (_req, res) => {
     res.setHeader('Cache-Control', 'no-cache')
-    res.sendFile(indexFile)
+    // By name within the folder: Express refuses a full path with a dot folder in it, like ~/.local.
+    res.sendFile('index.html', { root: distDir })
   })
 }
