@@ -53,10 +53,6 @@ export function createApp(opts: AppOptions): express.Express {
   const notFuture = (takenAt: string) => {
     if (isFuture(takenAt, nowLocal('Etc/GMT-14', now()))) throw bad('Reading is in the future', 'takenAt')
   }
-  // Browsers pass on a year typed as 26 as 0026.
-  const checkYear = (day: string | undefined, field: string) => {
-    if (day !== undefined && day < '1900') throw bad('Check the year', field)
-  }
   const app = express()
   app.disable('x-powered-by')
   // The app has no login: a page that frames it could steer your clicks into it (clickjacking).
@@ -83,7 +79,6 @@ export function createApp(opts: AppOptions): express.Express {
   app.post('/api/readings', (req, res) => {
     const r = parse(newReadingSchema, req.body)
     notFuture(r.takenAt)
-    checkYear(r.takenAt, 'takenAt')
     res.status(201).json(q.createReading(db, r))
   })
   app.patch('/api/readings/:id', (req, res) => {
@@ -95,7 +90,6 @@ export function createApp(opts: AppOptions): express.Express {
     const { takenAt, sys, dia, pulse, note } = stored
     const merged = parse(newReadingSchema, { takenAt, sys, dia, pulse, note, ...patch })
     notFuture(merged.takenAt)
-    checkYear(patch.takenAt, 'takenAt')
     res.json(q.updateReading(db, rid, patch))
   })
   app.delete('/api/readings/:id', (req, res) => {
@@ -107,15 +101,11 @@ export function createApp(opts: AppOptions): express.Express {
     res.json(q.listMedications(db))
   })
   app.post('/api/medications', (req, res) => {
-    const m = parse(newMedicationSchema, req.body)
-    checkYear(m.date, 'date')
-    res.status(201).json(q.createMedication(db, m))
+    res.status(201).json(q.createMedication(db, parse(newMedicationSchema, req.body)))
   })
   app.patch('/api/medications/:id', (req, res) => {
     const mid = id(req.params.id)
-    const patch = parse(medicationPatchSchema, req.body)
-    checkYear(patch.date, 'date')
-    const m = q.updateMedication(db, mid, patch)
+    const m = q.updateMedication(db, mid, parse(medicationPatchSchema, req.body))
     if (!m) throw new HttpError(404, 'not found')
     res.json(m)
   })
@@ -133,10 +123,7 @@ export function createApp(opts: AppOptions): express.Express {
 
   app.post('/api/import', (req, res) => {
     const rs = parse(importSchema, req.body)
-    rs.forEach((r) => {
-      notFuture(r.takenAt)
-      checkYear(r.takenAt, 'takenAt')
-    })
+    rs.forEach((r) => notFuture(r.takenAt))
     res.json(q.importReadings(db, rs))
   })
 

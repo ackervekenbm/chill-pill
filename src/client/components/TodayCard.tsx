@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { useMemo, useRef, useState, type FormEvent } from 'react'
-import { isFuture, nowLocal } from '../../shared/dates'
+import { badYear, isFuture, nowLocal } from '../../shared/dates'
 import type { NewReading, Reading } from '../../shared/types'
 import { isLostAnswer } from '../api'
 import { useNow } from '../useNow'
@@ -67,6 +67,7 @@ export function TodayCard({ readings, onAdd, onUndo }: Props) {
     e.preventDefault()
     if (!parsed?.success || inFlight.current) return
     if (isFuture(parsed.data.takenAt, nowLocal())) return setErrors({ takenAt: 'Reading is in the future' })
+    if (badYear(parsed.data.takenAt)) return setErrors({ takenAt: 'Check the year' })
     inFlight.current = true
     setSaving(true)
     setBanner(null)
@@ -134,7 +135,7 @@ export function TodayCard({ readings, onAdd, onUndo }: Props) {
               aria-label="Time taken"
               max={now}
               value={takenAt}
-              onChange={(e) => setPicked(e.target.value || null)}
+              onChange={(e) => { setPicked(e.target.value || null); setErrors({}) }}
             />
           </label>
         </div>

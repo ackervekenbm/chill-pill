@@ -6,7 +6,6 @@ import path from 'node:path'
 import request from 'supertest'
 import { describe, expect, it } from 'vitest'
 import { createApp } from './app'
-import { createReading } from './db'
 import { tempDb, tempDir } from './test/helpers'
 
 describe('createApp', () => {
@@ -149,28 +148,11 @@ describe('API', () => {
     expect((await request(mk()).post('/api/import').send(rows)).body).toEqual({ inserted: 6000, skipped: 0 })
   })
 
-  it('refuses a year typed with two digits', async () => {
+  it('takes back a deleted entry with a two-digit year, so Undo always works', async () => {
     const app = mk()
-    const { body: r } = await request(app).post('/api/readings').send(good)
-    const { body: m } = await request(app).post('/api/medications').send({ date: '2026-06-01', label: 'Pill' })
-    const reading = { ...good, takenAt: '0026-06-10T08:00' }
-    for (const [req, field] of [
-      [request(app).post('/api/readings').send(reading), 'takenAt'],
-      [request(app).patch(`/api/readings/${r.id}`).send({ takenAt: reading.takenAt }), 'takenAt'],
-      [request(app).post('/api/import').send([good, reading]), 'takenAt'],
-      [request(app).post('/api/medications').send({ date: '0026-06-01', label: 'Pill' }), 'date'],
-      [request(app).patch(`/api/medications/${m.id}`).send({ date: '0026-06-01' }), 'date'],
-    ] as const) {
-      const res = await req
-      expect(res.status).toBe(400)
-      expect(res.body).toEqual({ error: 'Check the year', field })
-    }
-    expect((await request(app).get('/api/readings')).body).toHaveLength(1)
-    // An entry that got in before can still be put right, or get another note.
-    const { db } = tempDb()
-    const old = createReading(db, reading)
-    const res = await request(createApp({ db, now: () => NOW })).patch(`/api/readings/${old.id}`).send({ note: 'x' })
-    expect(res.status).toBe(200)
+    const reading = await request(app).post('/api/readings').send({ ...good, takenAt: '0026-06-10T08:00' })
+    const med = await request(app).post('/api/medications').send({ date: '0026-06-01', label: 'Pill' })
+    expect([reading.status, med.status]).toEqual([201, 201])
   })
 
   it('exports csv', async () => {
