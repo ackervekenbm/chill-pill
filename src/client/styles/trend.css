@@ -40,6 +40,7 @@
 @media (min-width: 900px) { .trend-chart { height: 300px; } }
 .trend-chart svg { overflow: visible; }
 .trend-chart .recharts-surface:focus:not(:focus-visible) { outline: none; }
+.trend-chart .recharts-surface:focus-visible { outline-offset: -2px; }
 .trend-grid { stroke: color-mix(in srgb, var(--muted) 16%, transparent); }
 .trend-chart { color: var(--muted); font-variant-numeric: tabular-nums; }
 .trend-cursor { stroke: color-mix(in srgb, var(--muted) 45%, transparent); stroke-width: 1; }

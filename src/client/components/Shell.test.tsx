@@ -11,6 +11,7 @@ it('phone: four named tabs, the active one is aria-current', async () => {
   render(<Shell view="history" onView={onView}>body</Shell>)
   const nav = screen.getByRole('navigation', { name: 'Main' })
   expect(nav.querySelectorAll('button')).toHaveLength(4)
+  expect(screen.getByRole('heading', { level: 1, name: 'Chill Pill' })).toBeInTheDocument()
   for (const name of ['Today', 'History', 'Medication', 'Settings']) {
     expect(screen.getByRole('button', { name })).toBeInTheDocument()
   }

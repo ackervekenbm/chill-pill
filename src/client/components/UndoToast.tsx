@@ -16,13 +16,13 @@ export function UndoToast({ message, onUndo, onDone }: Props) {
     if (held) return
     const t = setTimeout(() => onDone(), 6000)
     return () => clearTimeout(t)
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- restart only when the toast is replaced (keyed by the caller)
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- a new onDone must not restart the timer; the caller's key does
   }, [held])
   // On the body, so it stays visible when its card's tab is hidden.
   return createPortal(
     <div
       className="toast" role="status"
-      onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}
+      onMouseEnter={() => setHeld(true)} onMouseLeave={(e) => setHeld(e.currentTarget.contains(document.activeElement))} onFocus={() => setHeld(true)} onBlur={(e) => setHeld(e.currentTarget.matches(':hover'))}
     >
       <span>{message}</span>
       <button type="button" className="toast-undo" onClick={onUndo}>Undo</button>

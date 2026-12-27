@@ -25,6 +25,7 @@ it('titles the report with period, target and defaults to 3M', () => {
   setup()
   expect(screen.getByRole('heading', { level: 1, name: 'Chill Pill — blood pressure report' })).toBeInTheDocument()
   expect(screen.getByText('25 Aug 2026 – 25 Nov 2026')).toBeInTheDocument()
+  expect(screen.getByRole('main')).toBeInTheDocument()
   expect(screen.getByText(/Generated .* Target 135\/85 mmHg/)).toBeInTheDocument()
 })
 

@@ -13,8 +13,8 @@ it('goes away by itself, but not while it is pointed at or focused', () => {
   const wait = () => act(() => vi.advanceTimersByTime(6000))
   fireEvent.mouseEnter(screen.getByRole('status'))
   wait()
-  fireEvent.mouseLeave(screen.getByRole('status'))
   act(() => undo.focus())
+  fireEvent.mouseLeave(screen.getByRole('status')) // still focused
   wait()
   expect(onDone).not.toHaveBeenCalled()
   act(() => undo.blur())
