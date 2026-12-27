@@ -33,7 +33,7 @@ Raspberry Pi or any other box at home, and your readings never leave it.
 - 📈 **A trend that follows the calendar.** Ranges from one month to everything (1M, 3M, 6M, 1Y, All), morning or evening only, dashed target lines, and a summary of your average and the share of days on target.
 - 💊 **Medication markers.** Note a medication change and it shows on the chart. Tap it to compare the month before with the month after.
 - 🩺 **Doctor report.** A clean, printable page with the summary, chart, medication changes and every reading. Print it or save it as a PDF.
-- 🎨 **Three themes:** Clinical calm, Dark dashboard and Warm editorial.
+- 🎨 **Three themes:** Clinical calm, Dark dashboard and Warm editorial. A new user can pick one on the first screen, and change it later in **Settings**.
 - 📱 **Installable on your iPhone.** Add it to your home screen and it opens full screen, like a native app.
 - 📤 **CSV export.** All readings and medication changes in one file that opens in any spreadsheet.
 - 🍓 **Runs on a Raspberry Pi.** One small container for `amd64` and `arm64`, nothing to configure.

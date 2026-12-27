@@ -172,3 +172,16 @@ it('leaves the error screen by itself once the connection is back', async () => 
   window.dispatchEvent(new Event('online'))
   expect(await screen.findByRole('navigation', { name: 'Main' })).toBeInTheDocument()
 })
+
+it('welcomes a new user with the themes, until there is a reading', async () => {
+  fakeApi()
+  const { unmount } = render(<App />)
+  await userEvent.click(await screen.findByRole('radio', { name: 'Dark dashboard' }))
+  await waitFor(() => expect(document.documentElement.dataset.theme).toBe('dashboard'))
+  expect(screen.getByRole('radio', { name: 'Dark dashboard' })).toBeChecked()
+  unmount()
+  fakeApi({ readings: [reading({ takenAt: '2026-11-20T08:00' })] })
+  render(<App />)
+  await screen.findByRole('navigation', { name: 'Main' })
+  expect(screen.queryByText('Welcome to Chill Pill')).toBeNull()
+})
