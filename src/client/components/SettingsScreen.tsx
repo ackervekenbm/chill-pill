@@ -53,7 +53,7 @@ function About({ build }: { build: BuildInfo }) {
         <dt>Source</dt>
         <dd><Ext href={gh}>{build.repo}</Ext></dd>
         <dt>Feedback</dt>
-        <dd><Ext href={`${gh}/issues`}>Report an issue</Ext></dd>
+        <dd><Ext href={`${gh}/issues/new?template=bug.yml&version=${build.sha}`}>Report an issue</Ext></dd>
         <dt>Made by</dt>
         <dd><Ext href={`https://github.com/${owner}`}>{owner}</Ext></dd>
         <dt>License</dt>
