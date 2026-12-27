@@ -15,6 +15,11 @@ describe('createApp', () => {
     expect(res.body).toEqual({ ok: true })
   })
 
+  it('refuses to be shown inside another page', async () => {
+    const res = await request(createApp({ db: tempDb().db })).get('/api/health')
+    expect(res.headers['content-security-policy']).toBe("frame-ancestors 'none'")
+  })
+
   it('404s unknown api routes as JSON', async () => {
     const res = await request(createApp({ db: tempDb().db })).get('/api/nope')
     expect(res.status).toBe(404)

@@ -24,6 +24,8 @@ when judging impact:
   proxy adds authentication.
 - **Known host names only.** It answers to `localhost`, IP addresses and the
   names in `ALLOWED_HOSTS`, which closes DNS rebinding.
+- **Not inside another page.** Browsers refuse to show it in a frame on any
+  site, so no page can steer your clicks into it.
 - **Your health data stays on your own server.** Readings, notes, medication
   changes and settings live in one SQLite file (`/app/data/chill-pill.db` in
   the container). The app makes no outbound requests: no telemetry, no

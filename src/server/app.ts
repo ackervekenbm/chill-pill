@@ -55,6 +55,11 @@ export function createApp(opts: AppOptions): express.Express {
   }
   const app = express()
   app.disable('x-powered-by')
+  // The app has no login: a page that frames it could steer your clicks into it (clickjacking).
+  app.use((_req, res, next) => {
+    res.set('Content-Security-Policy', "frame-ancestors 'none'")
+    next()
+  })
   app.use(hostGuard(opts.allowedHosts))
   app.use(express.json({ limit: '1mb' }))
 
