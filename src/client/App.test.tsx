@@ -1,7 +1,7 @@
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, it, vi } from 'vitest'
 import { App } from './App'
@@ -64,6 +64,53 @@ const typeReading = async () => {
   await screen.findByRole('navigation', { name: 'Main' })
   for (const [box, v] of [['SYS', '131'], ['DIA', '82'], ['PULSE', '64']]) await userEvent.type(screen.getByRole('textbox', { name: box }), v)
 }
+
+it('keeps a typed reading while another tab is open', async () => {
+  fakeApi()
+  render(<App />)
+  await typeReading()
+  await userEvent.click(tab('History'))
+  expect(screen.queryByRole('textbox', { name: 'SYS' })).toBeNull()
+  await userEvent.click(tab('Today'))
+  expect(screen.getByRole('textbox', { name: 'SYS' })).toHaveValue('131')
+})
+
+it('still shows a failed save after a visit to another tab', async () => {
+  const api = fakeApi()
+  render(<App />)
+  await typeReading()
+  let answer!: () => void
+  api.fetch.mockImplementationOnce(() => new Promise((r) => { answer = () => r(new Response('{"error":"database is locked"}', { status: 500 })) }))
+  await userEvent.click(screen.getByRole('button', { name: 'Save reading 1' }))
+  await userEvent.click(tab('History'))
+  answer()
+  await userEvent.click(tab('Today'))
+  expect(await screen.findByRole('alert')).toHaveTextContent('database is locked')
+  expect(screen.getByRole('textbox', { name: 'SYS' })).toHaveValue('131')
+})
+
+it('keeps a typed reading when the screen gets wide', async () => {
+  const listeners: Array<() => void> = []
+  const mq = { matches: false, addEventListener: (_: string, f: () => void) => { listeners.push(f) }, removeEventListener: () => {} }
+  vi.stubGlobal('matchMedia', (q: string) => (q === '(min-width: 900px)' ? mq : { matches: false }))
+  fakeApi()
+  render(<App />)
+  await typeReading()
+  mq.matches = true
+  act(() => listeners.forEach((f) => f()))
+  expect(screen.queryByRole('button', { name: 'History' })).toBeNull()
+  expect(screen.getByRole('textbox', { name: 'SYS' })).toHaveValue('131')
+})
+
+it('opens a tab at the top', async () => {
+  fakeApi()
+  render(<App />)
+  await screen.findByRole('navigation', { name: 'Main' })
+  document.documentElement.scrollTop = 500
+  await userEvent.click(tab('History'))
+  expect(document.documentElement.scrollTop).toBe(0)
+})
+
 /** The connection drops during the save; `stored` says whether the server got it. It stays down until the returned function is called. */
 const dropConnection = (api: ReturnType<typeof fakeApi>, stored: boolean) => {
   const answer = api.fetch.getMockImplementation()!

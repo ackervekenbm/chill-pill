@@ -41,12 +41,6 @@ export function App() {
     return <ReportPage readings={data.readings} medications={data.medications} settings={data.settings} />
   }
 
-  const today = (
-    <>
-      {data.readings.length === 0 && <WelcomeCard settings={data.settings} onSave={data.saveSettings} />}
-      <TodayCard readings={data.readings} onAdd={data.addReading} onUndo={data.removeReading} />
-    </>
-  )
   const trend = <TrendCard readings={data.readings} medications={data.medications} settings={data.settings} today={todayDate} />
   const history = (
     <HistoryPanel readings={data.readings} settings={data.settings} onAdd={data.addReading} onUpdate={data.updateReading} onRemove={data.removeReading} />
@@ -55,24 +49,31 @@ export function App() {
     <MedicationList medications={data.medications} onAdd={data.addMedication} onUpdate={data.updateMedication} onDelete={data.removeMedication} />
   )
   const settings = view === 'settings'
-  // History and Medication stay mounted while another tab is open: a running Undo or Retry lives in them.
-  const body = desktop ? (
-    <div className={settings ? undefined : 'desk-grid'} hidden={settings}>
-      <div className="col">{!settings && today}{meds}</div>
-      <div className="col">{!settings && trend}{history}</div>
-    </div>
-  ) : (
-    <>
-      {view === 'today' && <>{today}{trend}</>}
-      <div hidden={view !== 'history'}>{history}</div>
-      <div hidden={view !== 'medication'}>{meds}</div>
-    </>
-  )
-
+  const shows = (v: View) => !settings && (desktop || view === v)
+  // Entry card, History and Medication stay mounted while another tab is open or the width changes:
+  // a typed reading, a failed save and a running Undo or Retry live in them.
   return (
-    <Shell view={view} onView={setView}>
+    <Shell
+      view={view}
+      onView={(v) => {
+        setView(v)
+        document.documentElement.scrollTop = 0
+      }}
+    >
       {settings && <SettingsScreen settings={data.settings} onSave={data.saveSettings} />}
-      {body}
+      <div className={desktop && !settings ? 'desk-grid' : undefined}>
+        <div className="col">
+          {shows('today') && data.readings.length === 0 && <WelcomeCard settings={data.settings} onSave={data.saveSettings} />}
+          <div hidden={!shows('today')}>
+            <TodayCard readings={data.readings} onAdd={data.addReading} onUndo={data.removeReading} />
+          </div>
+          <div hidden={!shows('medication')}>{meds}</div>
+        </div>
+        <div className="col">
+          {shows('today') && trend}
+          <div hidden={!shows('history')}>{history}</div>
+        </div>
+      </div>
     </Shell>
   )
 }
