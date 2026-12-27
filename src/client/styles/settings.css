@@ -14,6 +14,11 @@
 .med-row.editing { flex-wrap: wrap; padding: 10px; }
 .med-row.editing .grow { flex-basis: 100%; }
 .med-row.editing [type='date'] { margin-right: auto; }
+/* Too narrow for the date and both buttons: the date gets its own line, the buttons the right of the next. */
+@media (max-width: 359px) {
+  .med-row.editing [type='date'] { flex-basis: 100%; }
+  .med-row.editing [type='date'] + .link-btn { margin-left: auto; }
+}
 .med-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--med); flex: none; }
 .med-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .med-label { font-weight: 600; overflow-wrap: anywhere; }

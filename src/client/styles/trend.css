@@ -109,3 +109,4 @@
 .ba-none { font-family: var(--font-body); font-size: 0.95rem; font-weight: 500; color: var(--muted); }
 .ba-sub { color: var(--muted); font-size: 0.78rem; }
 .ba-hint { margin: 2px 0 0; color: var(--muted); font-size: 0.78rem; }
+@media (max-width: 359px) { .ba-num { font-size: 1.1rem; } }
