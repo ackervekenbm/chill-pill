@@ -22,6 +22,9 @@ describe('parseSheet', () => {
     const { readings } = parseSheet([header, full(new Date('2026-01-05T00:00:00Z'))])
     expect(readings.map((r) => r.takenAt)).toEqual(['2026-01-05', '2026-01-05', '2026-01-05'])
   })
+  it('reports a number too small to be a date', () => {
+    expect(parseSheet([header, full(0)]).problems).toEqual(['row 2: values but no valid date (got "0")'])
+  })
   it('skips empty and date-only rows silently', () => {
     expect(parseSheet([header, [], [46027], [46028, null, '', null, null, null, null]])).toEqual({
       readings: [],
