@@ -8,6 +8,7 @@ import { MedicationList } from './components/MedicationList'
 import { ReportPage } from './components/ReportPage'
 import { SettingsScreen } from './components/SettingsScreen'
 import { TrendCard } from './components/TrendCard'
+import { WelcomeCard } from './components/WelcomeCard'
 import { Shell, useIsDesktop, type View } from './components/Shell'
 import { applyTheme } from './theme'
 import { useData } from './useData'
@@ -40,7 +41,12 @@ export function App() {
     return <ReportPage readings={data.readings} medications={data.medications} settings={data.settings} />
   }
 
-  const today = <TodayCard readings={data.readings} onAdd={data.addReading} onUndo={data.removeReading} />
+  const today = (
+    <>
+      {data.readings.length === 0 && <WelcomeCard settings={data.settings} onSave={data.saveSettings} />}
+      <TodayCard readings={data.readings} onAdd={data.addReading} onUndo={data.removeReading} />
+    </>
+  )
   const trend = <TrendCard readings={data.readings} medications={data.medications} settings={data.settings} today={todayDate} />
   const history = (
     <HistoryPanel readings={data.readings} settings={data.settings} onAdd={data.addReading} onUpdate={data.updateReading} onRemove={data.removeReading} />

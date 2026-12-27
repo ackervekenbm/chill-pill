@@ -6,7 +6,8 @@ import type { Settings, ThemeId } from '../../shared/types'
 import { settingsSchema } from '../../shared/validation'
 import { exportUrl } from '../api'
 import { dateFormat } from '../format'
-import { applyTheme, THEMES } from '../theme'
+import { applyTheme } from '../theme'
+import { ThemeGrid } from './ThemeGrid'
 
 export interface BuildInfo {
   /** Full commit hash, or 'dev' for a local build. */
@@ -59,17 +60,6 @@ function About({ build }: { build: BuildInfo }) {
         <dd>{build.license ? <Ext href={`${gh}/blob/main/LICENSE`}>{build.license}</Ext> : 'not chosen yet'}</dd>
       </dl>
     </section>
-  )
-}
-
-/** A theme card's mini preview: the theme's background, a sparkline and a dot in its accent. */
-function Preview({ bg, accent }: { bg: string; accent: string }) {
-  return (
-    <svg className="theme-prev" viewBox="0 0 80 40" aria-hidden="true">
-      <rect width="80" height="40" rx="8" fill={bg} />
-      <polyline points="8,28 22,22 34,26 48,14 62,18 72,9" fill="none" stroke={accent} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="72" cy="9" r="3.5" fill={accent} />
-    </svg>
   )
 }
 
@@ -138,15 +128,7 @@ export function SettingsScreen({ settings, onSave, build = BUILD }: Props) {
       {error && <div className="banner-err" role="alert">{error}</div>}
 
       <h3 className="set-h" id="set-theme">Theme</h3>
-      <div className="theme-grid" role="radiogroup" aria-labelledby="set-theme">
-        {THEMES.map((t) => (
-          <label key={t.id} className={`theme-card${theme === t.id ? ' on' : ''}`}>
-            <input type="radio" name="theme" className="sr-only" checked={theme === t.id} onChange={() => void pick(t.id)} />
-            <Preview bg={t.bg} accent={t.accent} />
-            <span className="theme-name">{t.label}</span>
-          </label>
-        ))}
-      </div>
+      <ThemeGrid theme={theme} onPick={(id) => void pick(id)} labelledBy="set-theme" />
 
       <h3 className="set-h" id="set-target">Blood pressure target</h3>
       <p className="muted">A day counts as on target when its average is below both numbers.</p>
