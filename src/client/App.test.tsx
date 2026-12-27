@@ -1,7 +1,7 @@
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, it, vi } from 'vitest'
 import { App } from './App'
@@ -75,6 +75,22 @@ it('keeps a typed reading while another tab is open', async () => {
   expect(screen.getByRole('textbox', { name: 'SYS' })).toHaveValue('131')
 })
 
+it('forgets a picked time without a reading when another tab opens, and keeps one with a reading', async () => {
+  fakeApi()
+  render(<App />)
+  await screen.findByRole('navigation', { name: 'Main' })
+  const time = () => screen.getByLabelText('Time taken')
+  const pick = () => fireEvent.change(time(), { target: { value: '2026-11-20T08:00' } })
+  const visit = async () => { await userEvent.click(tab('History')); await userEvent.click(tab('Today')) }
+  pick()
+  await visit()
+  expect(time()).not.toHaveValue('2026-11-20T08:00')
+  pick()
+  await userEvent.type(screen.getByRole('textbox', { name: 'SYS' }), '131')
+  await visit()
+  expect(time()).toHaveValue('2026-11-20T08:00')
+})
+
 it('still shows a failed save after a visit to another tab', async () => {
   const api = fakeApi()
   render(<App />)
@@ -100,6 +116,31 @@ it('keeps a typed reading when the screen gets wide', async () => {
   act(() => listeners.forEach((f) => f()))
   expect(screen.queryByRole('button', { name: 'History' })).toBeNull()
   expect(screen.getByRole('textbox', { name: 'SYS' })).toHaveValue('131')
+})
+
+it('takes the Undo of a saved reading away with its tab, so it cannot cover the one for a delete', async () => {
+  const api = fakeApi({ readings: [reading({ takenAt: '2026-11-20T08:00' })] })
+  render(<App />)
+  await typeReading()
+  await userEvent.click(screen.getByRole('button', { name: 'Save reading 1' }))
+  await screen.findByText('Saved reading 1')
+  await userEvent.click(tab('History'))
+  expect(screen.queryByText('Saved reading 1')).toBeNull()
+  await userEvent.click(screen.getByRole('button', { name: /Fri 20 Nov/ }))
+  await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Undo' }))
+  await waitFor(() => expect(api.readings()).toHaveLength(2))
+  await userEvent.click(tab('Today'))
+  expect(screen.queryByText('Saved reading 1')).toBeNull()
+})
+
+it('is ready for typing again after a visit to another tab', async () => {
+  fakeApi()
+  render(<App />)
+  await screen.findByRole('navigation', { name: 'Main' })
+  await userEvent.click(tab('Settings'))
+  await userEvent.click(tab('Today'))
+  expect(screen.getByRole('textbox', { name: 'SYS' })).toHaveFocus()
 })
 
 it('opens a tab at the top', async () => {

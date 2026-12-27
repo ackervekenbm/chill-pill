@@ -65,7 +65,7 @@ export function App() {
         <div className="col">
           {shows('today') && data.readings.length === 0 && <WelcomeCard settings={data.settings} onSave={data.saveSettings} />}
           <div hidden={!shows('today')}>
-            <TodayCard readings={data.readings} onAdd={data.addReading} onUndo={data.removeReading} />
+            <TodayCard readings={data.readings} shown={shows('today')} onAdd={data.addReading} onUndo={data.removeReading} />
           </div>
           <div hidden={!shows('medication')}>{meds}</div>
         </div>
