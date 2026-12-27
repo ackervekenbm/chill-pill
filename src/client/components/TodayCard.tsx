@@ -110,7 +110,7 @@ export function TodayCard({ readings, onAdd, onUndo }: Props) {
         <div>
           <div className="label">Today{count > 0 ? ` · avg of ${count}` : ''}</div>
           {day ? (
-            <div className="big" aria-label="Today's average">{Math.round(day.sys)}<span className="slash">/</span>{Math.round(day.dia)}<span className="unit">mmHg</span></div>
+            <div className="big">{Math.round(day.sys)}<span className="slash">/</span>{Math.round(day.dia)}<span className="unit">mmHg</span></div>
           ) : (
             <p className="today-hint">Your first reading of the day goes here</p>
           )}
@@ -138,7 +138,7 @@ export function TodayCard({ readings, onAdd, onUndo }: Props) {
             />
           </label>
         </div>
-        {errors.takenAt && <div className="field-err">{errors.takenAt}</div>}
+        {errors.takenAt && <div className="field-err" role="alert">{errors.takenAt}</div>}
         {noteOpen && (
           <>
             <textarea className="note-box" aria-label="Note" rows={2} maxLength={280} value={note} onChange={(e) => setNote(e.target.value)} />

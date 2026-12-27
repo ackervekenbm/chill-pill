@@ -1,7 +1,7 @@
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { rangeStart } from '../../shared/dates'
 import { dayAverages, inRange, summarize } from '../../shared/stats'
 import type { Medication, Period, RangeId, Reading, Settings } from '../../shared/types'
@@ -32,10 +32,15 @@ export function TrendCard({ readings, medications, settings, today }: Props) {
   const all = useMemo(() => dayAverages(readings, period), [readings, period])
   const from = rangeStart(range, today)
   const days = useMemo(() => inRange(all, from, today), [all, from, today])
+  const root = useRef<HTMLElement>(null)
+  const close = () => {
+    root.current?.querySelector<HTMLElement>('.med-chip[aria-expanded="true"]')?.focus()
+    setOpenId(null)
+  }
   const open = medications.find((m) => m.id === openId)
 
   return (
-    <section className="card trend" aria-label="Trend">
+    <section className="card trend" aria-label="Trend" ref={root}>
       <div className="trend-head">
         <h2 className="card-title">Trend</h2>
         <label className="switch">
@@ -53,7 +58,7 @@ export function TrendCard({ readings, medications, settings, today }: Props) {
         days={days} medications={medications} settings={settings} from={from} to={today} showPulse={showPulse}
         openId={openId} onMedication={(m) => setOpenId((id) => (id === m.id ? null : m.id))}
       />
-      {open && <BeforeAfterCard medication={open} days={all} onClose={() => setOpenId(null)} />}
+      {open && <BeforeAfterCard medication={open} days={all} onClose={close} />}
     </section>
   )
 }

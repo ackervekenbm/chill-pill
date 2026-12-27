@@ -70,8 +70,8 @@ export function ReadingEditor({ reading, onSave, onCancel }: Props) {
           <input type="time" className="field" aria-label="Time" max={date === nowLocal().slice(0, 10) ? nowLocal().slice(11, 16) : undefined} value={time} onChange={(e) => { setTime(e.target.value); clear('takenAt') }} />
         </label>
       </div>
-      {timed && !time && <div className="field-err">Time required</div>}
-      {errors.takenAt && <div className="field-err">{errors.takenAt}</div>}
+      {timed && !time && <div className="field-err" role="alert">Time required</div>}
+      {errors.takenAt && <div className="field-err" role="alert">{errors.takenAt}</div>}
       <textarea className="note-box" aria-label="Note" rows={2} maxLength={280} placeholder="Note" value={note} onChange={(e) => setNote(e.target.value)} />
       {errors.note && <div className="field-err">{errors.note}</div>}
       {banner && <div className="banner-err" role="alert">{banner}</div>}

@@ -40,7 +40,7 @@ it.each(['phone', 'desktop'])('keeps Undo for a deleted reading while another ta
   await screen.findByRole('navigation', { name: 'Main' })
   if (device === 'phone') await userEvent.click(tab('History'))
   await userEvent.click(screen.getByRole('button', { name: /Fri 20 Nov/ }))
-  await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
+  await userEvent.click(screen.getByRole('button', { name: /^Delete/ }))
   await screen.findByRole('button', { name: 'Undo' })
   await userEvent.click(tab('Settings'))
   expect(screen.queryByRole('region', { name: 'History' })).toBeNull()

@@ -53,5 +53,5 @@ export function fieldError(field: 'sys' | 'dia' | 'pulse', text: string): string
   if (!/^\d+$/.test(t)) return 'Numbers only'
   const { min, max } = LIMITS[field]
   const n = Number(t)
-  return n < min || n > max ? `Enter ${min}-${max}` : null
+  return n < min || n > max ? `Enter ${min}–${max}` : null
 }

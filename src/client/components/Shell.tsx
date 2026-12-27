@@ -47,10 +47,10 @@ export function Shell({ view, onView, children }: Props) {
   return (
     <div className="shell">
       <header className="topbar">
-        <span className="brand">
+        <h1 className="brand">
           <span className="brand-mark" aria-hidden="true"><Logo /></span>
           Chill Pill
-        </span>
+        </h1>
       </header>
       <nav className="tabs" aria-label="Main">
         {tabs.map(({ view: v, label, Icon }) => (
