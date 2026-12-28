@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import type { Medication, NewMedication } from '../../shared/types'
 import { badYear } from '../../shared/dates'
+import { isLostAnswer } from '../api'
 import { useNow } from '../useNow'
 import { formatDay } from './HistoryList'
 import { useUndoDelete } from '../useUndoDelete'
@@ -51,7 +52,7 @@ export function MedicationList({ medications, onAdd, onUpdate, onDelete }: Props
       setLabel('')
       setDate(null)
     } catch (err) {
-      setError(`Couldn't add: ${msg(err)}`)
+      setError(isLostAnswer(err) ? `${msg(err)} It may already be saved, so check the list before you add it again.` : `Couldn't add: ${msg(err)}`)
     } finally {
       setBusy(false)
     }
@@ -75,7 +76,7 @@ export function MedicationList({ medications, onAdd, onUpdate, onDelete }: Props
     }
   }
   const onKey = (e: KeyboardEvent) => {
-    if (e.key === 'Enter') { e.preventDefault(); void save() }
+    if (e.key === 'Enter' && e.target instanceof HTMLInputElement) { e.preventDefault(); void save() }
     else if (e.key === 'Escape') { back.current = editing?.id ?? null; setError(null); setEditing(null) }
   }
 
