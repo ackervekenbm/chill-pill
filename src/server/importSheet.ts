@@ -10,7 +10,8 @@ const isEmpty = (v: unknown) => v === null || v === undefined || v === ''
 // Excel serial days count from 1899-12-30 (UTC); Date cells are already UTC midnight.
 const toDay = (v: unknown): string | null => {
   const d = v instanceof Date ? v : typeof v === 'number' ? new Date(Date.UTC(1899, 11, 30) + v * 86400000) : null
-  return d && !isNaN(d.getTime()) ? d.toISOString().slice(0, 10) : null
+  // Year 1900 on: a number too small for a date is no date.
+  return d && d.getTime() >= Date.UTC(1900, 0, 1) ? d.toISOString().slice(0, 10) : null
 }
 
 export function parseSheet(rows: unknown[][]): { readings: NewReading[]; problems: string[] } {
