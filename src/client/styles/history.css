@@ -36,7 +36,7 @@
 .day-time { color: var(--muted); font-variant-numeric: tabular-nums; }
 .day-bp { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; }
 .day-bp small { font-size: 0.8rem; font-weight: 500; color: var(--muted); }
-.day-note { grid-column: 2 / -1; font-size: 0.9rem; color: var(--muted); }
+.day-note { grid-column: 2 / -1; font-size: 0.9rem; color: var(--muted); overflow-wrap: anywhere; }
 .day-actions { display: flex; gap: 2px; grid-row: 1; grid-column: 3; }
 .link-btn.danger { color: var(--danger); }
 

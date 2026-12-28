@@ -87,6 +87,7 @@
 .lg-target::before { background: repeating-linear-gradient(90deg, var(--muted) 0 4px, transparent 4px 7px) !important; height: 2px !important; opacity: 0.7; }
 
 .med-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
+.med-chips li { max-width: 100%; }
 .med-chip {
   min-height: 36px; max-width: 100%; padding: 6px 12px; border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--med) 35%, transparent);
@@ -98,7 +99,7 @@
 .ba { margin-top: 12px; padding: 14px; border-radius: 16px; background: var(--inset); border: 1px solid color-mix(in srgb, var(--med) 30%, transparent); }
 .ba-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
 .ba-head .label { color: var(--med); font-weight: 700; }
-.ba-title { margin-top: 2px; font-family: var(--font-display); font-size: 1rem; font-weight: 600; }
+.ba-title { margin-top: 2px; font-family: var(--font-display); font-size: 1rem; font-weight: 600; overflow-wrap: anywhere; }
 .ba-close { width: 44px; height: 44px; margin: -10px -10px 0 0; border: 0; border-radius: 999px; background: none; color: var(--muted); font-size: 1.5rem; line-height: 1; }
 .ba-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
 .ba-side { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -108,3 +109,4 @@
 .ba-none { font-family: var(--font-body); font-size: 0.95rem; font-weight: 500; color: var(--muted); }
 .ba-sub { color: var(--muted); font-size: 0.78rem; }
 .ba-hint { margin: 2px 0 0; color: var(--muted); font-size: 0.78rem; }
+@media (max-width: 359px) { .ba-num { font-size: 1.1rem; } }
