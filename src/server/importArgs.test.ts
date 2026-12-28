@@ -20,4 +20,7 @@ describe('parseArgs', () => {
   it('missing --to without --dry-run -> null', () => {
     expect(parseArgs(['a.xlsx'])).toBeNull()
   })
+  it('anything extra -> null, so a mistyped --dry-run never imports', () => {
+    for (const o of ['--dryrun', '-n', '—dry-run', 'dry-run']) expect(parseArgs(['a.xlsx', '--to', 'http://x', o])).toBeNull()
+  })
 })
