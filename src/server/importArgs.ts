@@ -8,6 +8,7 @@ export interface ImportArgs {
 }
 
 export function parseArgs(argv: string[]): ImportArgs | null {
+  if (argv.some((a) => a.startsWith('-') && a !== '--to' && a !== '--dry-run')) return null
   const dryRun = argv.includes('--dry-run')
   const toIdx = argv.indexOf('--to')
   const base = toIdx >= 0 ? argv[toIdx + 1] : undefined
