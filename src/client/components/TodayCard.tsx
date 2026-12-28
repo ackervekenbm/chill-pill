@@ -1,13 +1,13 @@
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { useMemo, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { badYear, isFuture, nowLocal } from '../../shared/dates'
 import type { NewReading, Reading } from '../../shared/types'
 import { isLostAnswer } from '../api'
 import { useNow } from '../useNow'
 import { dayAverages } from '../../shared/stats'
-import { checkReading, ReadingFields, type Field } from './ReadingFields'
+import { checkReading, FIELDS, ReadingFields, type Field } from './ReadingFields'
 import { UndoToast } from './UndoToast'
 
 // A focus the user didn't tap gets no keyboard or caret on phones (iOS), only a ring that hides the – placeholder (#21).
@@ -18,11 +18,13 @@ const sameEntry = (a: NewReading, b: NewReading) =>
 
 interface Props {
   readings: Reading[]
+  /** False while the card is hidden behind another tab. */
+  shown?: boolean
   onAdd: (r: NewReading) => Promise<Reading>
   onUndo: (id: number) => Promise<void>
 }
 
-export function TodayCard({ readings, onAdd, onUndo }: Props) {
+export function TodayCard({ readings, shown = true, onAdd, onUndo }: Props) {
   const now = useNow()
   const [text, setText] = useState<Record<Field, string>>({ sys: '', dia: '', pulse: '' })
   const [note, setNote] = useState('')
@@ -36,6 +38,10 @@ export function TodayCard({ readings, onAdd, onUndo }: Props) {
   const sysRef = useRef<HTMLInputElement | null>(null)
   const inFlight = useRef(false)
 
+  useEffect(() => {
+    if (shown && !touch()) sysRef.current?.focus()
+  }, [shown])
+
   const today = now.slice(0, 10)
   const day = useMemo(() => dayAverages(readings.filter((r) => r.takenAt.startsWith(today)))[0], [readings, today])
   const count = day?.count ?? 0
@@ -47,6 +53,14 @@ export function TodayCard({ readings, onAdd, onUndo }: Props) {
   const edit = (f: Field, v: string) => {
     setText((t) => ({ ...t, [f]: v }))
     setErrors((e) => Object.fromEntries(Object.entries(e).filter(([k]) => k !== f)))
+  }
+
+  // The saved message goes with the tab: on another one its Undo would cover the Undo of a delete.
+  if (!shown && saved) setSaved(null)
+  // A time picked for a reading that was never typed must not stick to a later one.
+  if (!shown && picked !== null && !note && FIELDS.every((f) => !text[f.key])) {
+    setPicked(null)
+    setErrors({})
   }
 
   const clearForm = () => {
@@ -122,7 +136,7 @@ export function TodayCard({ readings, onAdd, onUndo }: Props) {
       </div>
 
       <form onSubmit={(e) => void submit(e)} noValidate>
-        <ReadingFields idPrefix="today" text={text} onChange={edit} errors={errors} diaExtra={diaExtra} autoFocus={!touch()} sysRef={sysRef} />
+        <ReadingFields idPrefix="today" text={text} onChange={edit} errors={errors} diaExtra={diaExtra} sysRef={sysRef} />
 
         <div className="today-meta">
           <button type="button" className="link-btn" aria-expanded={noteOpen} onClick={() => setNoteOpen((o) => !o)}>
