@@ -82,6 +82,17 @@ it('refuses a time that is still to come on this device', async () => {
   expect(onAdd).not.toHaveBeenCalled()
 })
 
+it('refuses a year typed with two digits', async () => {
+  const { onAdd } = setup()
+  await fill()
+  fireEvent.change(screen.getByLabelText('Time taken'), { target: { value: '0026-06-10T08:00' } })
+  await userEvent.click(screen.getByRole('button', { name: 'Save reading 1' }))
+  expect(screen.getByText('Check the year')).toBeInTheDocument()
+  expect(onAdd).not.toHaveBeenCalled()
+  fireEvent.change(screen.getByLabelText('Time taken'), { target: { value: '2026-06-10T08:00' } })
+  expect(screen.queryByText('Check the year')).toBeNull()
+})
+
 it('calls onAdd once on a double click', async () => {
   let release!: () => void
   const onAdd = vi.fn(() => new Promise<ReturnType<typeof reading>>((r) => { release = () => r(reading({ id: 9 })) }))
