@@ -39,7 +39,8 @@
 .trend-chart { height: 240px; margin: 4px -4px 0 -8px; }
 @media (min-width: 900px) { .trend-chart { height: 300px; } }
 .trend-chart svg { overflow: visible; }
-.trend-chart .recharts-surface:focus { outline: none; }
+.trend-chart .recharts-surface:focus:not(:focus-visible) { outline: none; }
+.trend-chart .recharts-surface:focus-visible { outline-offset: -2px; }
 .trend-grid { stroke: color-mix(in srgb, var(--muted) 16%, transparent); }
 .trend-chart { color: var(--muted); font-variant-numeric: tabular-nums; }
 .trend-cursor { stroke: color-mix(in srgb, var(--muted) 45%, transparent); stroke-width: 1; }
@@ -94,7 +95,7 @@
   background: color-mix(in srgb, var(--med) 9%, transparent); color: var(--text);
   font-size: 0.82rem; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.med-chip[aria-expanded='true'] { background: var(--med); border-color: var(--med); color: #fff; }
+.med-chip[aria-expanded='true'] { background: var(--med); border-color: var(--med); color: var(--card); }
 
 .ba { margin-top: 12px; padding: 14px; border-radius: 16px; background: var(--inset); border: 1px solid color-mix(in srgb, var(--med) 30%, transparent); }
 .ba-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }

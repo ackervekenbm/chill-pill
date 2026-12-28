@@ -66,7 +66,7 @@ export function ReportPage({ readings, medications, settings, initialRange = '3M
   }
 
   return (
-    <div className="report">
+    <main className="report">
       <div className="rp-controls">
         <a className="rp-back" href="/">← Back to app</a>
         <RangeChips label="Period" options={RANGES} value={range} onChange={pick} />
@@ -157,6 +157,6 @@ export function ReportPage({ readings, medications, settings, initialRange = '3M
           </section>
         </>
       )}
-    </div>
+    </main>
   )
 }

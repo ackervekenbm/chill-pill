@@ -36,7 +36,7 @@ export function HistoryList({ days, settings, onOpen }: Props) {
     return (
       <table className="hist-table">
         <thead>
-          <tr><th scope="col">Date</th><th scope="col">Avg (mmHg)</th><th scope="col">Pulse (/min)</th><th scope="col">Readings</th><th scope="col">Note</th></tr>
+          <tr><th scope="col">Date</th><th scope="col">Avg <span className="unit">(mmHg)</span></th><th scope="col">Pulse <span className="unit">(/min)</span></th><th scope="col">Readings</th><th scope="col">Note</th></tr>
         </thead>
         <tbody>
           {newest.map((d) => (
