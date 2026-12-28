@@ -4,6 +4,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { ApiError } from '../api'
 import { MedicationList } from './MedicationList'
 import { medication } from '../test/fakeApi'
 
@@ -63,6 +64,26 @@ describe('MedicationList', () => {
     await userEvent.type(screen.getByLabelText('Edit label'), 'zzz{Escape}')
     expect(screen.queryByLabelText('Edit label')).toBeNull()
     expect(onUpdate).toHaveBeenCalledTimes(1)
+  })
+
+  it('cancels with Enter on Cancel', async () => {
+    const { onUpdate } = setup()
+    await userEvent.click(screen.getAllByRole('button', { name: /^Edit/ })[0])
+    await userEvent.type(screen.getByLabelText('Edit label'), ' x')
+    screen.getByRole('button', { name: 'Cancel' }).focus()
+    await userEvent.keyboard('{Enter}')
+    expect(screen.queryByLabelText('Edit label')).toBeNull()
+    expect(onUpdate).not.toHaveBeenCalled()
+  })
+
+  it('warns that an entry may be saved when the answer got lost', async () => {
+    const { onAdd } = setup()
+    onAdd.mockRejectedValue(new ApiError(0, "Can't reach Chill Pill."))
+    await userEvent.type(screen.getByLabelText('Label'), 'Stopped')
+    await userEvent.click(screen.getByRole('button', { name: 'Add' }))
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('may already be saved')
+    expect(alert).not.toHaveTextContent("Couldn't add")
   })
 
   it('offers four-digit years only, when adding and when editing', async () => {
