@@ -1,7 +1,7 @@
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { MedicationList } from './MedicationList'
@@ -69,6 +69,20 @@ describe('MedicationList', () => {
     setup()
     await userEvent.click(screen.getAllByRole('button', { name: /^Edit/ })[0])
     for (const label of ['Date', 'Edit date']) expect(screen.getByLabelText(label)).toHaveAttribute('max', '9999-12-31')
+  })
+
+  it('refuses a year typed with two digits, when adding and when editing', async () => {
+    const { onAdd, onUpdate } = setup()
+    await userEvent.type(screen.getByLabelText('Label'), 'Stopped')
+    fireEvent.change(screen.getByLabelText('Date'), { target: { value: '0026-06-01' } })
+    await userEvent.click(screen.getByRole('button', { name: 'Add' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('Check the year')
+    await userEvent.click(screen.getAllByRole('button', { name: /^Edit/ })[0])
+    fireEvent.change(screen.getByLabelText('Edit date'), { target: { value: '0026-06-01' } })
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('Check the year')
+    expect(onAdd).not.toHaveBeenCalled()
+    expect(onUpdate).not.toHaveBeenCalled()
   })
 
   it('deletes at once and Undo re-adds the same date and label', async () => {

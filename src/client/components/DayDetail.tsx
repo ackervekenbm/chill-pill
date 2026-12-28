@@ -14,6 +14,8 @@ interface Props {
   onClose: () => void
 }
 
+const name = (r: Reading) => [`${r.sys}/${r.dia}`, r.takenAt.slice(11, 16)].filter(Boolean).join(' at ')
+
 export function DayDetail({ day, onEdit, onDelete, onClose }: Props) {
   const thisYear = useNow().slice(0, 4)
   const [editing, setEditing] = useState<number | null>(null)
@@ -31,7 +33,7 @@ export function DayDetail({ day, onEdit, onDelete, onClose }: Props) {
     <div className="day-detail">
       <button type="button" className="link-btn" onClick={onClose}>← Back to history</button>
       <h3 className="day-title" ref={heading} tabIndex={-1}>{formatDay(day.day, thisYear)}</h3>
-      <div className="label">Average of {day.count} · {Math.round(day.sys)}/{Math.round(day.dia)} mmHg · pulse {Math.round(day.pulse)}/min</div>
+      <div className="label">Average of {day.count} · {Math.round(day.sys)}/{Math.round(day.dia)} <span className="unit">mmHg</span> · pulse {Math.round(day.pulse)}<span className="unit">/min</span></div>
       <ul className="day-readings" ref={list}>
         {day.readings.map((r) =>
           editing === r.id ? (
@@ -48,8 +50,8 @@ export function DayDetail({ day, onEdit, onDelete, onClose }: Props) {
               <span className="day-bp">{r.sys}/{r.dia} <small>♥ {r.pulse}</small></span>
               {r.note && <span className="day-note">{r.note}</span>}
               <span className="day-actions">
-                <button type="button" className="link-btn" data-edit={r.id} onClick={() => setEditing(r.id)}>Edit</button>
-                <button type="button" className="link-btn danger" onClick={() => { heading.current?.focus(); onDelete(r) }}>Delete</button>
+                <button type="button" className="link-btn" data-edit={r.id} aria-label={`Edit ${name(r)}`} onClick={() => setEditing(r.id)}>Edit</button>
+                <button type="button" className="link-btn danger" aria-label={`Delete ${name(r)}`} onClick={() => { heading.current?.focus(); onDelete(r) }}>Delete</button>
               </span>
             </li>
           ),

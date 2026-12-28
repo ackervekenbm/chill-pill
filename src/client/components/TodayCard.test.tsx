@@ -78,8 +78,19 @@ it('refuses a time that is still to come on this device', async () => {
   await fill()
   fireEvent.change(screen.getByLabelText('Time taken'), { target: { value: `${addDays(today, 1)}T08:00` } })
   await userEvent.click(screen.getByRole('button', { name: 'Save reading 1' }))
-  expect(screen.getByText('Reading is in the future')).toBeInTheDocument()
+  expect(screen.getByRole('alert')).toHaveTextContent('Reading is in the future')
   expect(onAdd).not.toHaveBeenCalled()
+})
+
+it('refuses a year typed with two digits', async () => {
+  const { onAdd } = setup()
+  await fill()
+  fireEvent.change(screen.getByLabelText('Time taken'), { target: { value: '0026-06-10T08:00' } })
+  await userEvent.click(screen.getByRole('button', { name: 'Save reading 1' }))
+  expect(screen.getByText('Check the year')).toBeInTheDocument()
+  expect(onAdd).not.toHaveBeenCalled()
+  fireEvent.change(screen.getByLabelText('Time taken'), { target: { value: '2026-06-10T08:00' } })
+  expect(screen.queryByText('Check the year')).toBeNull()
 })
 
 it('calls onAdd once on a double click', async () => {
@@ -109,7 +120,7 @@ it('averages today only, rounded, with a count and next-save number', () => {
     ],
   })
   expect(screen.getByText('Today · avg of 2')).toBeInTheDocument()
-  expect(screen.getByLabelText("Today's average")).toHaveTextContent('148/93')
+  expect(screen.getByText(/^148/)).toHaveTextContent('148/93')
   expect(screen.getByRole('button', { name: 'Save reading 3' })).toBeInTheDocument()
 })
 

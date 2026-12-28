@@ -158,6 +158,13 @@ describe('API', () => {
     expect((await request(mk()).post('/api/import').send(rows)).body).toEqual({ inserted: 6000, skipped: 0 })
   })
 
+  it('takes back a deleted entry with a two-digit year, so Undo always works', async () => {
+    const app = mk()
+    const reading = await request(app).post('/api/readings').send({ ...good, takenAt: '0026-06-10T08:00' })
+    const med = await request(app).post('/api/medications').send({ date: '0026-06-01', label: 'Pill' })
+    expect([reading.status, med.status]).toEqual([201, 201])
+  })
+
   it('exports csv', async () => {
     const app = mk()
     await request(app).post('/api/readings').send({ ...good, note: 'a, "b"' })

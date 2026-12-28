@@ -57,7 +57,7 @@ function Tip({ active, payload }: Pick<TooltipContentProps<TooltipValueType, str
   const d = active ? (payload?.[0]?.payload as { d?: DayAverage } | undefined)?.d : undefined
   if (!d) return null
   return (
-    <div className="trend-tip">
+    <div className="trend-tip" role="status">
       <b>{longDate(ts(d.day))}</b>
       <div className="trend-tip-avg">
         {bp(d)} <span>mmHg · pulse {Math.round(d.pulse)}/min{d.count > 1 ? ` · avg of ${d.count}` : ''}</span>
@@ -111,7 +111,7 @@ export function TrendChart({ days, medications, settings, from, to, showPulse, o
     <>
       <div className="trend-chart">
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={data} margin={{ top: 24, right: 14, bottom: 0, left: 0 }}>
+          <ComposedChart aria-label="Blood pressure trend, use the arrow keys to go from day to day" data={data} margin={{ top: 24, right: 14, bottom: 0, left: 0 }}>
             <defs>
               <linearGradient id={gid} x1="0" x2="0" y1="0" y2="1">
                 <stop offset="0" className="area-stop-top" />

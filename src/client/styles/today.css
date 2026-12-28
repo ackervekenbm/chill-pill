@@ -5,7 +5,6 @@
 .today-hint { margin: 6px 0 0; color: var(--muted); font-size: 0.95rem; }
 .big .slash { opacity: 0.35; }
 .big .unit { margin-left: 0.3em; font-size: 0.9rem; font-weight: 500; letter-spacing: 0; color: var(--muted); -webkit-text-fill-color: var(--muted); }
-.in-wrap .unit { text-transform: none; letter-spacing: 0; opacity: 0.8; }
 .dots { display: flex; gap: 6px; padding-top: 4px; flex-wrap: wrap; justify-content: flex-end; max-width: 40%; }
 .dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--accent-solid); }
 .dots i.off { background: transparent; border: 2px solid var(--muted); opacity: 0.45; }
@@ -23,13 +22,17 @@
 .field-err { min-height: 1.2em; font-size: 0.78rem; color: var(--danger); }
 
 .today-meta { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 8px; }
-.link-btn { min-height: 44px; padding: 0 4px; background: none; border: 0; color: var(--accent); font-weight: 600; }
+.link-btn { min-height: 44px; padding: 0 4px; background: none; border: 0; color: var(--accent-solid); font-weight: 600; }
 .time-chip { position: relative; display: inline-flex; align-items: center; overflow: hidden; font-variant-numeric: tabular-nums; }
 /* The native picker sits invisibly over the chip so a tap opens it. */
 .time-chip input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+/* On a desktop only this icon opens the picker, so stretch it over the chip too. */
+.time-chip input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* On the picker icon, the last Tab stop, Chromium matches only :focus-within. */
+.time-chip:has(input:focus-visible, input:focus-within:not(:focus)) { outline: 3px solid var(--accent-solid); outline-offset: 2px; }
 .note-box { width: 100%; margin: 0 0 8px; padding: 10px 12px; background: var(--inset); border: 2px solid transparent; border-radius: 12px; resize: vertical; }
 .note-box:focus { outline: none; border-color: var(--accent-solid); }
-.banner-err { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: var(--inset); color: var(--danger); font-size: 0.9rem; }
+.banner-err { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: var(--inset); color: var(--danger); font-size: 0.9rem; overflow-wrap: anywhere; }
 .save { width: 100%; min-height: 54px; font-size: 1.05rem; }
 
 .toast {
@@ -40,4 +43,5 @@
   box-shadow: 0 8px 28px color-mix(in srgb, var(--text) 25%, transparent);
 }
 .toast-undo { min-height: 44px; padding: 0 14px; background: none; border: 0; border-radius: 999px; font-weight: 700; text-decoration: underline; }
+.toast-undo:focus-visible { outline-color: currentColor; }
 @media (min-width: 900px) { .toast { bottom: 28px; } }

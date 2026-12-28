@@ -54,6 +54,12 @@ it('opens the before/after card from a medication chip and closes it', async () 
   expect(within(card).getByText('2 days')).toBeInTheDocument()
   await userEvent.click(within(card).getByRole('button', { name: 'Close' }))
   expect(screen.queryByRole('region', { name: /Before and after/ })).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: /Started Examplol 5 mg/ })).toHaveFocus()
+})
+
+it('names the chart', () => {
+  setup()
+  expect(screen.getByRole('application', { name: /Blood pressure trend/ })).toBeInTheDocument()
 })
 
 it('does not list medications outside the range', () => {

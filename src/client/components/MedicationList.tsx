@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import type { Medication, NewMedication } from '../../shared/types'
+import { badYear } from '../../shared/dates'
 import { useNow } from '../useNow'
 import { formatDay } from './HistoryList'
 import { useUndoDelete } from '../useUndoDelete'
@@ -42,6 +43,7 @@ export function MedicationList({ medications, onAdd, onUpdate, onDelete }: Props
     if (busy) return
     if (!l) return setError('Enter a label, for example "Started Examplol 5 mg"')
     if (!date) return setError('Pick a date')
+    if (badYear(date)) return setError('Check the year')
     setBusy(true)
     setError(null)
     try {
@@ -59,6 +61,7 @@ export function MedicationList({ medications, onAdd, onUpdate, onDelete }: Props
     if (!editing || busy) return
     const l = editing.label.trim()
     if (!l || !editing.date) return setError('A date and a label are required')
+    if (badYear(editing.date)) return setError('Check the year')
     setBusy(true)
     setError(null)
     try {
@@ -112,8 +115,8 @@ export function MedicationList({ medications, onAdd, onUpdate, onDelete }: Props
           {newest.map((m) =>
             editing?.id === m.id ? (
               <li key={m.id} className="med-row editing" onKeyDown={onKey}>
-                <input className="field" type="date" aria-label="Edit date" max="9999-12-31" value={editing.date} onChange={(e) => setEditing({ ...editing, date: e.target.value })} />
                 <input className="field grow" aria-label="Edit label" maxLength={120} value={editing.label} autoFocus onChange={(e) => setEditing({ ...editing, label: e.target.value })} />
+                <input className="field" type="date" aria-label="Edit date" max="9999-12-31" value={editing.date} onChange={(e) => setEditing({ ...editing, date: e.target.value })} />
                 <button type="button" className="link-btn" disabled={busy} onClick={() => void save()}>Save</button>
                 <button type="button" className="link-btn" onClick={() => { back.current = m.id; setError(null); setEditing(null) }}>Cancel</button>
               </li>
