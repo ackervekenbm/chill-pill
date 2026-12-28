@@ -1,7 +1,7 @@
 // Copyright © 2026 Bram Van Den Ackerveken (https://github.com/ackervekenbm)
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, it, vi } from 'vitest'
 import { App } from './App'
@@ -64,6 +64,102 @@ const typeReading = async () => {
   await screen.findByRole('navigation', { name: 'Main' })
   for (const [box, v] of [['SYS', '131'], ['DIA', '82'], ['PULSE', '64']]) await userEvent.type(screen.getByRole('textbox', { name: box }), v)
 }
+
+it('keeps a typed reading while another tab is open', async () => {
+  fakeApi()
+  render(<App />)
+  await typeReading()
+  await userEvent.click(tab('History'))
+  expect(screen.queryByRole('textbox', { name: 'SYS' })).toBeNull()
+  await userEvent.click(tab('Today'))
+  expect(screen.getByRole('textbox', { name: 'SYS' })).toHaveValue('131')
+})
+
+it('forgets a picked time without a reading when another tab opens, and keeps one with a reading', async () => {
+  fakeApi()
+  render(<App />)
+  await screen.findByRole('navigation', { name: 'Main' })
+  const time = () => screen.getByLabelText('Time taken')
+  const pick = () => fireEvent.change(time(), { target: { value: '2026-11-20T08:00' } })
+  const visit = async () => { await userEvent.click(tab('History')); await userEvent.click(tab('Today')) }
+  pick()
+  await visit()
+  expect(time()).not.toHaveValue('2026-11-20T08:00')
+  // a message about that time goes with it
+  await typeReading()
+  fireEvent.change(time(), { target: { value: '0026-11-20T08:00' } })
+  await userEvent.click(screen.getByRole('button', { name: 'Save reading 1' }))
+  expect(screen.getByText('Check the year')).toBeInTheDocument()
+  for (const name of ['SYS', 'DIA', 'PULSE']) await userEvent.clear(screen.getByRole('textbox', { name }))
+  await visit()
+  expect(screen.queryByText('Check the year')).toBeNull()
+  pick()
+  await userEvent.type(screen.getByRole('textbox', { name: 'SYS' }), '131')
+  await visit()
+  expect(time()).toHaveValue('2026-11-20T08:00')
+})
+
+it('still shows a failed save after a visit to another tab', async () => {
+  const api = fakeApi()
+  render(<App />)
+  await typeReading()
+  let answer!: () => void
+  api.fetch.mockImplementationOnce(() => new Promise((r) => { answer = () => r(new Response('{"error":"database is locked"}', { status: 500 })) }))
+  await userEvent.click(screen.getByRole('button', { name: 'Save reading 1' }))
+  await userEvent.click(tab('History'))
+  answer()
+  await userEvent.click(tab('Today'))
+  expect(await screen.findByRole('alert')).toHaveTextContent('database is locked')
+  expect(screen.getByRole('textbox', { name: 'SYS' })).toHaveValue('131')
+})
+
+it('keeps a typed reading when the screen gets wide', async () => {
+  const listeners: Array<() => void> = []
+  const mq = { matches: false, addEventListener: (_: string, f: () => void) => { listeners.push(f) }, removeEventListener: () => {} }
+  vi.stubGlobal('matchMedia', (q: string) => (q === '(min-width: 900px)' ? mq : { matches: false }))
+  fakeApi()
+  render(<App />)
+  await typeReading()
+  mq.matches = true
+  act(() => listeners.forEach((f) => f()))
+  expect(screen.queryByRole('button', { name: 'History' })).toBeNull()
+  expect(screen.getByRole('textbox', { name: 'SYS' })).toHaveValue('131')
+})
+
+it('takes the Undo of a saved reading away with its tab, so it cannot cover the one for a delete', async () => {
+  const api = fakeApi({ readings: [reading({ takenAt: '2026-11-20T08:00' })] })
+  render(<App />)
+  await typeReading()
+  await userEvent.click(screen.getByRole('button', { name: 'Save reading 1' }))
+  await screen.findByText('Saved reading 1')
+  await userEvent.click(tab('History'))
+  expect(screen.queryByText('Saved reading 1')).toBeNull()
+  await userEvent.click(screen.getByRole('button', { name: /Fri 20 Nov/ }))
+  await userEvent.click(screen.getByRole('button', { name: /^Delete/ }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Undo' }))
+  await waitFor(() => expect(api.readings()).toHaveLength(2))
+  await userEvent.click(tab('Today'))
+  expect(screen.queryByText('Saved reading 1')).toBeNull()
+})
+
+it('is ready for typing again after a visit to another tab', async () => {
+  fakeApi()
+  render(<App />)
+  await screen.findByRole('navigation', { name: 'Main' })
+  await userEvent.click(tab('Settings'))
+  await userEvent.click(tab('Today'))
+  expect(screen.getByRole('textbox', { name: 'SYS' })).toHaveFocus()
+})
+
+it('opens a tab at the top', async () => {
+  fakeApi()
+  render(<App />)
+  await screen.findByRole('navigation', { name: 'Main' })
+  document.documentElement.scrollTop = 500
+  await userEvent.click(tab('History'))
+  expect(document.documentElement.scrollTop).toBe(0)
+})
+
 /** The connection drops during the save; `stored` says whether the server got it. It stays down until the returned function is called. */
 const dropConnection = (api: ReturnType<typeof fakeApi>, stored: boolean) => {
   const answer = api.fetch.getMockImplementation()!

@@ -23,7 +23,7 @@ body:has(.report) { background: #e5e7eb; }
 
 .rp-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--rule); }
 .rp-back { flex-basis: 100%; color: var(--accent-solid); font-weight: 600; }
-.rp-dates { display: flex; gap: 10px; }
+.rp-dates { display: flex; flex-wrap: wrap; gap: 10px; }
 .rp-date { display: grid; gap: 2px; color: var(--muted); font-size: 0.8rem; font-weight: 600; }
 .rp-date input { min-height: 40px; padding: 0 8px; border: 1px solid var(--rule); border-radius: 8px; font: inherit; font-size: 16px; color: var(--text); background: #fff; }
 .rp-controls .btn-primary { margin-left: auto; }
@@ -36,7 +36,7 @@ body:has(.report) { background: #e5e7eb; }
 
 .rp-section { margin-top: 18px; break-inside: avoid; }
 .rp-section h2 { font-weight: 700; margin: 0 0 6px; padding-bottom: 3px; border-bottom: 1px solid var(--rule); font-size: 1rem; }
-.rp-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.rp-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 10px; }
 .rp-stat { display: grid; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 6px; }
 .rp-stat b { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
 .rp-stat .label { color: var(--muted); font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
@@ -44,7 +44,7 @@ body:has(.report) { background: #e5e7eb; }
 
 .report .trend-chart { height: 220px; }
 .rp-meds { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-.rp-meds li { break-inside: avoid; }
+.rp-meds li { break-inside: avoid; overflow-wrap: anywhere; }
 .rp-ba { display: flex; flex-wrap: wrap; gap: 4px 20px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .rp-ba b { color: var(--text); }
 
@@ -55,7 +55,7 @@ body:has(.report) { background: #e5e7eb; }
 .rp-days tr { break-inside: avoid; }
 .rp-date-cell { white-space: nowrap; }
 .rp-avg { font-weight: 700; white-space: nowrap; }
-.rp-note { display: block; color: var(--muted); font-size: 0.85rem; }
+.rp-note { display: block; color: var(--muted); font-size: 0.85rem; overflow-wrap: anywhere; }
 /* The table may span pages; only the heading must stay with it. */
 .rp-days { break-inside: auto; }
 .rp-days h2 { break-after: avoid; }

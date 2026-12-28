@@ -30,6 +30,9 @@ export function isFuture(takenAt: string, now: string, toleranceMin = 5): boolea
   return t > limit.toISOString().slice(0, 16)
 }
 
+/** Browsers pass on a year typed as 26 as 0026. Checked in the forms only: Undo must be able to put back any stored entry. */
+export const badYear = (day: string): boolean => day < '1900'
+
 const MONTHS_BACK: Record<Exclude<RangeId, 'All'>, number> = { '1M': 1, '3M': 3, '6M': 6, '1Y': 12 }
 
 /** Calendar months back, day clamped to month end. 'All' has no start. */

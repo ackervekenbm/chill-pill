@@ -3,7 +3,7 @@
 
 import { useRef, useState } from 'react'
 import type { NewReading, Reading } from '../../shared/types'
-import { isFuture, nowLocal } from '../../shared/dates'
+import { badYear, isFuture, nowLocal } from '../../shared/dates'
 import { checkReading, ReadingFields, type Field } from './ReadingFields'
 
 interface Props {
@@ -34,6 +34,7 @@ export function ReadingEditor({ reading, onSave, onCancel }: Props) {
     if (!parsed?.success || inFlight.current) return
     // An unchanged time may be ahead of this device's clock after travelling west.
     if (takenAt !== reading.takenAt && isFuture(takenAt, nowLocal())) return setErrors({ takenAt: 'Reading is in the future' })
+    if (badYear(takenAt)) return setErrors({ takenAt: 'Check the year' })
     inFlight.current = true
     setSaving(true)
     setBanner(null)

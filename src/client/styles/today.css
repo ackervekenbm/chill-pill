@@ -32,7 +32,7 @@
 .time-chip:has(input:focus-visible, input:focus-within:not(:focus)) { outline: 3px solid var(--accent-solid); outline-offset: 2px; }
 .note-box { width: 100%; margin: 0 0 8px; padding: 10px 12px; background: var(--inset); border: 2px solid transparent; border-radius: 12px; resize: vertical; }
 .note-box:focus { outline: none; border-color: var(--accent-solid); }
-.banner-err { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: var(--inset); color: var(--danger); font-size: 0.9rem; }
+.banner-err { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: var(--inset); color: var(--danger); font-size: 0.9rem; overflow-wrap: anywhere; }
 .save { width: 100%; min-height: 54px; font-size: 1.05rem; }
 
 .toast {

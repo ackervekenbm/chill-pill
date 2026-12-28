@@ -75,6 +75,14 @@ it('refuses to move a reading into the future', async () => {
   expect(screen.getByText('Reading is in the future')).toBeInTheDocument()
   expect(p.onEdit).not.toHaveBeenCalled()
 })
+it('refuses a year typed with two digits', async () => {
+  const p = setup()
+  await userEvent.click(screen.getAllByRole('button', { name: /^Edit/ })[0])
+  fireEvent.change(screen.getByLabelText('Date'), { target: { value: '0026-11-20' } })
+  await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+  expect(screen.getByText('Check the year')).toBeInTheDocument()
+  expect(p.onEdit).not.toHaveBeenCalled()
+})
 it('still edits a reading whose time is ahead after travelling west', async () => {
   const takenAt = `${addDays(nowLocal(), 1)}T08:00`
   const p = setup(dayAverages([reading({ id: 7, takenAt })])[0])
