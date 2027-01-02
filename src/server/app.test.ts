@@ -47,6 +47,16 @@ describe('createApp', () => {
     expect(page.headers['cache-control']).toBe('no-cache')
   })
 
+  it('serves every page when installed under a dot folder', async () => {
+    const dist = path.join(tempDir(), '.local', 'dist')
+    fs.mkdirSync(dist, { recursive: true })
+    fs.writeFileSync(path.join(dist, 'index.html'), '<html>shell</html>')
+    const page = await request(createApp({ db: tempDb().db, clientDist: dist })).get('/report')
+    expect(page.status).toBe(200)
+    expect(page.text).toContain('shell')
+    expect(page.headers['cache-control']).toBe('no-cache')
+  })
+
   it('serves the manifest as application/manifest+json and icons cacheable', async () => {
     const dist = tempDir()
     fs.mkdirSync(path.join(dist, 'icons'))
